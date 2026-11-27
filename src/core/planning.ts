@@ -58,7 +58,8 @@ export function carryRocks(data: Workspace, day: string) {
   return { added: copies.length, remaining: available.length - copies.length }
 }
 export function capture(data: Workspace, kind: string, text: string) {
-  if (kind !== 'tasks' && kind !== 'notes') throw Error('Choose Task or Note.')
+  if (kind !== 'tasks' && kind !== 'notes' && kind !== 'habits')
+    throw Error('Choose Task, Habit, or Note.')
   text = text.trim()
   if (!text) throw Error('Enter something to capture.')
   const first = text.split(/\r?\n/)[0],
@@ -68,6 +69,11 @@ export function capture(data: Workspace, kind: string, text: string) {
     const task = { ...defaults('tasks'), title, details }
     data.tasks.unshift(task)
     return task
+  }
+  if (kind === 'habits') {
+    const habit = { ...defaults('habits'), title, details }
+    data.habits.unshift(habit)
+    return habit
   }
   const note = { ...defaults('notes'), title, details }
   data.notes.unshift(note)
@@ -102,7 +108,7 @@ export function freeSlot(
 ) {
   const byDay = new Map<string, Block[]>()
   for (const block of blocks) {
-    if (block.id === except || block.due < day) continue
+    if (!block.start || block.id === except || block.due < day) continue
     const busy = byDay.get(block.due)
     if (busy) busy.push(block)
     else byDay.set(block.due, [block])
@@ -175,6 +181,8 @@ export function saveEditedRecord(
     Reflect.set(next, key, mine)
   }
   if (conflicts.length) return { conflicts }
+  if (kind === 'tasks' && 'personId' in next && next.personId && !next.due)
+    throw Error('Choose a date for the client follow-up.')
   if (kind === 'tasks' && !existing) {
     for (const key of ['sourceRock', 'sourceNote'] as const) {
       const source: unknown = Reflect.get(next, key)
@@ -186,9 +194,15 @@ export function saveEditedRecord(
   }
   if (kind === 'day-plan') {
     if (!('start' in next)) throw Error('A time block needs start and end times.')
-    if (next.start >= next.end) throw Error('End time must follow start time.')
+    if ((next.start || next.end) && (!next.start || next.start >= next.end)) throw Error('Enter both times, with the end after the start.')
     if (!existing && next.taskId && !workspace.tasks.some((t) => t.id === next.taskId))
       throw Error('The linked task was removed.')
+    if (
+      !existing &&
+      workspace.tasks.some((t) => t.id === next.taskId && t.personId) &&
+      workspace['day-plan'].some((b) => b.taskId === next.taskId)
+    )
+      throw Error('This follow-up already has a time block. Reopen Schedule to edit it.')
     if (
       !existing ||
       (['due', 'start', 'end'] as const).some((k) => next[k] !== Reflect.get(latest, k))

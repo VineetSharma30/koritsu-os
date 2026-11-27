@@ -70,12 +70,6 @@ export function activeTasks(data: Pick<Workspace, 'tasks'>) {
   const day = today()
   return data.tasks.filter((task) => !task.done && task.due && task.due <= day)
 }
-export function duePeople(data: Pick<Workspace, 'people'>) {
-  const limit = shift(today(), 7)
-  return data.people
-    .filter((person) => person.due && person.due <= limit)
-    .sort((a, b) => (a.due ?? '').localeCompare(b.due ?? ''))
-}
 export function habitLevel(habit: Habit, day: string): HabitLevel {
   if (!habit.days.includes(day)) return ''
   return habit.minDays?.includes(day) ? 'Min' : 'Full'

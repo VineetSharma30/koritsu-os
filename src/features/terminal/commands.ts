@@ -1,4 +1,5 @@
 import { summary } from './summary.ts'
+import { upcomingFollowUps } from '../../core/follow-ups.ts'
 import type { BaseRecord, Workspace, Collection, OrganizerRecord } from '../../core/types.ts'
 import { today, shift } from '../../core/dates.ts'
 import { apps, appById, themes, collections } from '../../core/catalog.ts'
@@ -135,7 +136,7 @@ export const commandGroups = {
     ['overdue', 'List unfinished tasks past their due date.', 'overdue'],
     [
       'followups',
-      'List overdue and upcoming contacts. The default is seven days.',
+      'List contact check-ins and open client follow-ups. The default is seven days.',
       'followups -days 14',
     ],
   ],
@@ -359,12 +360,12 @@ function agenda(data: Workspace, date: string) {
   const dayPlan = data['day-plan']
     .filter((x) => x.due === date)
     .sort((a, b) => a.start.localeCompare(b.start))
-  const tasks = data.tasks.filter((x) => x.due === date && !x.done)
-  const people = data.people.filter((x) => x.due === date)
+  const tasks = data.tasks.filter((x) => x.due === date && !x.done && !x.personId)
+  const followUps = upcomingFollowUps(data, date).filter((x) => x.due === date)
   const entries = [
-    ...dayPlan.map((x) => x.start + '–' + x.end + '  ' + x.title),
+    ...dayPlan.map((x) => (x.start ? x.start + '–' + x.end : 'Any time') + '  ' + x.title),
     ...tasks.map((x) => 'Task       ' + x.title),
-    ...people.map((x) => 'Follow up  ' + x.title),
+    ...followUps.map((x) => 'Follow up  ' + x.title + (x.task ? ' · ' + x.detail : '')),
   ]
   return date + '\n' + (entries.join('\n') || 'Nothing scheduled.')
 }
@@ -460,8 +461,11 @@ export function execute(raw: string, context: CommandContext) {
       const days = value === null ? 7 : Number(value)
       if (query || (value !== null && !/^\d+$/.test(value)) || !Number.isSafeInteger(days))
         throw Error('Use -days with a nonnegative whole number.')
-      const end = days * 86400000 + new Date(today() + 'T00:00:00Z').getTime()
-      rows = data.people.filter((p) => p.due && new Date(p.due + 'T00:00:00Z').getTime() <= end)
+      const end = shift(today(), days)
+      rows = upcomingFollowUps(data, /^\d{4}-/.test(end) ? end : '9999-12-31').map((f) => ({
+        due: f.due,
+        title: f.title + (f.task ? ' · ' + f.detail : ''),
+      }))
     }
     return (
       rows

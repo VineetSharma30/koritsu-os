@@ -10,6 +10,7 @@ export const apps: App[] = [
   { id: 'people', label: 'People', icon: 'people', singular: 'person' },
   { id: 'notes', label: 'Notes', icon: 'notes', singular: 'note' },
   { id: 'review', label: 'Review', icon: 'review' },
+  { id: 'agent', label: 'Agent Manager', icon: 'chat' },
   { id: 'terminal', label: 'Terminal', icon: 'terminal' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ]

@@ -1,5 +1,6 @@
 import type { Task, Habit, Goal, Project, Person, Note, Block, Workspace } from '../core/types.ts'
 import { button } from '../ui/button.ts'
+import { followUpCard } from './client-follow-up.ts'
 import { today, fmt, shift, weekStart, dueLabel, recentDays } from '../core/dates.ts'
 import { appById, followUpCadences } from '../core/catalog.ts'
 import { esc } from '../ui/html.ts'
@@ -48,13 +49,17 @@ function blank(route, message, action = 'add', label = 'New ' + appById(route).s
 }
 function taskGroup(t: Task) {
   if (t.done) return 'Completed'
+  if (t.personId && t.sentOn) return 'Waiting for reply'
   if (!t.due) return 'Unscheduled'
   if (t.due < today()) return 'Overdue'
   return t.due === today() ? 'Due today' : 'Upcoming'
 }
-function taskView(items: Task[]) {
+function taskView(items: Task[], data: Workspace) {
+  const people = new Map(data.people.map((p) => [p.id, p]))
   const groups = new Map(
-    ['Overdue', 'Due today', 'Upcoming', 'Unscheduled', 'Completed'].map((name) => [name, []]),
+    ['Overdue', 'Due today', 'Upcoming', 'Waiting for reply', 'Unscheduled', 'Completed'].map(
+      (name) => [name, []],
+    ),
   )
   for (const item of items) groups.get(taskGroup(item)).push(item)
   return `<div class="all-tasks">${[...groups]
@@ -63,7 +68,9 @@ function taskView(items: Task[]) {
       ([name, list]) =>
         `<section class="task-group"><h2>${name}<small>${list.length}</small></h2>${list
           .sort((a, b) => (a.due || '').localeCompare(b.due || ''))
-          .map((t) => taskRow(t, true))
+          .map((t) =>
+            people.has(t.personId) ? followUpCard(t, people.get(t.personId)) : taskRow(t, true),
+          )
           .join('')}</section>`,
     )
     .join('')}</div>`
@@ -122,7 +129,13 @@ function projectView(items: Project[]) {
     })
     .join('')}</div>`
 }
-function peopleView(items: Person[]) {
+function peopleView(items: Person[], data: Workspace) {
+  const promises = new Map<string, Task[]>()
+  for (const t of data.tasks) {
+    if (!t.personId) continue
+    if (!promises.has(t.personId)) promises.set(t.personId, [])
+    promises.get(t.personId).push(t)
+  }
   const byFollowUp = [...items].sort(
     (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || a.title.localeCompare(b.title),
   )
@@ -130,9 +143,18 @@ function peopleView(items: Person[]) {
     .map((p, i) => {
       const date = p.due || p.contacted,
         contactedToday = p.contacted === today()
+      const linked = (promises.get(p.id) || []).sort((a, b) => a.due.localeCompare(b.due))
+      const closed = linked.filter((t) => t.done)
       return `<article class="contact-card" aria-label="${esc(p.title)}">
       <header>${personAvatar(p.title, i)}<div class="contact-profile"><h3>${titleButton('people', p)}</h3>${tag(p.tag)}</div>${edit('people', p, '')}</header>
       ${p.details ? `<p class="contact-details">${esc(p.details)}</p>` : ''}
+      ${p.lastConversation ? `<p class="conversation"><b>Last conversation</b> ${esc(p.lastConversation)}</p>` : ''}
+      <section class="contact-promises"><div class="promise-heading"><h4>Client follow-ups</h4>${button('capture-client', 'Add follow-up', 'plus', 'button outline tiny', `data-id="${esc(p.id)}"`)}</div>
+      ${linked
+        .filter((t) => !t.done)
+        .map((t) => followUpCard(t, p, false))
+        .join('')}
+      ${closed.length ? `<details><summary>Closed follow-ups (${closed.length})</summary>${closed.map((t) => followUpCard(t, p, false)).join('')}</details>` : ''}</section>
       <footer><div class="contact-next"><small>${p.due || !p.contacted ? 'Next follow-up' : 'Last contacted'}</small><strong>${date ? dueLabel(date) : 'Unscheduled'}</strong>${p.cadence ? `<small>${esc(followUpCadences.get(p.cadence))}</small>` : ''}</div>
         ${contactedToday ? button('follow-up', p.due ? 'Change date' : 'Set next follow-up', 'plan', 'button outline tiny', `data-id="${esc(p.id)}"`) : button('contacted', 'Mark contacted', 'check', 'button outline tiny', `data-id="${esc(p.id)}"`)}</footer>
     </article>`
@@ -157,7 +179,7 @@ function planView(items: Block[], data: Workspace) {
       const duration = minutes(p.end) - minutes(p.start)
       const task = p.taskId && data.tasks.find((t) => t.id === p.taskId)
       const conflicts = overlaps(p, data['day-plan'])
-      return `<article class="schedule-block"><div class="schedule-time"><strong>${esc(p.start)}</strong><small>${esc(p.end)}</small></div><div class="schedule-item"><div>${titleButton('day-plan', p)}<div class="schedule-meta">${tag(p.tag)}<small>${duration} min</small></div>${task ? button('linked-task', 'Open task', 'tasks', 'button outline tiny', 'data-id="' + esc(task.id) + '"') : ''}${conflicts.map((c) => `<small class="block-overlap">Overlaps ${esc(c.title)} · ${c.minutes} min</small>`).join('')}</div>${edit('day-plan', p, '')}</div></article>`
+      return `<article class="schedule-block"><div class="schedule-time"><strong>${esc(p.start || 'Any time')}</strong><small>${esc(p.end)}</small></div><div class="schedule-item"><div>${titleButton('day-plan', p)}<div class="schedule-meta">${tag(p.tag)}<small>${p.start ? duration + ' min' : 'Date only'}</small></div>${task ? button('linked-task', 'Open task', 'tasks', 'button outline tiny', 'data-id="' + esc(task.id) + '"') : ''}${conflicts.map((c) => `<small class="block-overlap">Overlaps ${esc(c.title)} · ${c.minutes} min</small>`).join('')}</div>${edit('day-plan', p, '')}</div></article>`
     })
     .join('')}</div>`
 }
@@ -167,10 +189,33 @@ export function collectionBody(route, data, state) {
     if (state.filter === 'Open') items = items.filter((t) => !t.done)
     if (state.filter === 'Complete') items = items.filter((t) => t.done)
     if (state.filter === 'Due today' || state.filter === 'Overdue')
-      items = items.filter((t) => taskGroup(t) === state.filter)
+      items = items.filter(
+        (t) =>
+          !t.done && t.due && (state.filter === 'Due today' ? t.due === today() : t.due < today()),
+      )
   }
   if (route === 'day-plan') items = items.filter((p) => p.due === state.date)
   const q = state.query.trim().toLowerCase()
+  if (route === 'day-plan') {
+    const people = new Map<string, Person>(data.people.map((p) => [p.id, p]))
+    const due = data.tasks.filter(
+      (t: Task) =>
+        t.due === state.date &&
+        people.has(t.personId) &&
+        [t.title, people.get(t.personId).title, people.get(t.personId).lastConversation].some((v) =>
+          v?.toLowerCase().includes(q),
+        ),
+    )
+    if (due.length) {
+      const blocks = items.filter((b) =>
+        [b.title, b.tag, b.details].some((v) => v?.toLowerCase().includes(q)),
+      )
+      return (
+        `<section class="plan-promises"><h2>Client follow-ups</h2>${due.map((t) => followUpCard(t, people.get(t.personId))).join('')}</section>` +
+        (blocks.length ? planView(blocks, data) : '')
+      )
+    }
+  }
   if (q)
     items = items.filter((x) =>
       [x.title, x.tag, x.details].some((v) => v?.toLowerCase().includes(q)),
@@ -223,7 +268,7 @@ export function collection(route, data, state) {
       ? `<nav class="plan-week" aria-label="Days of the week">${weekDays(weekStart(state.date))
           .map(
             (d) =>
-              `<button data-action="pick-day" data-day="${d}" aria-pressed="${state.date === d}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}"><small>${fmt(d, { weekday: 'short' })}</small><b>${Number(d.slice(-2))}</b><i class="${data[route].some((b) => b.due === d) ? 'has-block' : ''}"></i></button>`,
+              `<button data-action="pick-day" data-day="${d}" aria-pressed="${state.date === d}" aria-label="${fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}"><small>${fmt(d, { weekday: 'short' })}</small><b>${Number(d.slice(-2))}</b><i class="${data[route].some((b) => b.due === d) || data.tasks.some((t) => t.personId && t.due === d) ? 'has-block' : ''}"></i></button>`,
           )
           .join('')}</nav>`
       : ''

@@ -1,6 +1,7 @@
 import { workspace, commandContext } from './fixtures.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { DB_KEY, initial } from '../src/core/workspace.ts'
 import { execute, suggestFlags } from '../src/features/terminal/commands.ts'
 import {
   authenticate,
@@ -39,7 +40,11 @@ test('a locked profile needs its password and whoami uses its public profile', a
       else delete globalThis[name]
     })
   }
-  await createAccount('Aster', 'sample-passphrase')
+  const legacy = initial()
+  legacy.people[0].title = 'Existing client'
+  localStorage.setItem(DB_KEY, JSON.stringify(legacy))
+  assert.equal(await createAccount('Aster', 'sample-passphrase', 'empty'), false)
+  assert.deepEqual(JSON.parse(localStorage.getItem(DB_KEY)), legacy)
   assert.equal(await signedIn(), true)
   const result = execute(
     'whoami',

@@ -1,3 +1,4 @@
+import { accountKey } from './account-scope.ts'
 import type { Workspace } from './types.ts'
 import { shift } from './dates.ts'
 import { collections, themes, followUpCadences } from './catalog.ts'
@@ -10,7 +11,7 @@ import {
   motionKey,
   matchKey,
 } from '../features/appearance/picker.ts'
-import { selectedWidgets, widgetsKey } from '../desktop/widgets/board.ts'
+import { selectedWidgets, widgetIds, widgetsKey } from '../desktop/widgets/board.ts'
 import { widgetLayoutKey } from '../desktop/widgets/layout.ts'
 import { layoutKey, WINDOW_LIMIT } from '../desktop/windows/manager.ts'
 import { windowApp } from '../desktop/sessions.ts'
@@ -23,7 +24,6 @@ const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 const day = (value) =>
   typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value) && shift(value, 0) === value
-const widgets = ['tasks', 'day-plan', 'habits', 'people']
 const validRect = (value) =>
   object(value) &&
   ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(value[k])) &&
@@ -69,7 +69,7 @@ export function exportWorkspace(active, page) {
       wallpaper: getWallpaper().id,
       motion: localStorage.getItem(motionKey) !== 'off',
       matchWallpaper: localStorage.getItem(matchKey) === 'on',
-      tiled: localStorage.getItem('koritsu.tile') !== 'off',
+      tiled: localStorage.getItem(accountKey('koritsu.tile')) !== 'off',
       widgets: selectedWidgets(),
       layouts: JSON.parse(localStorage.getItem(widgetLayoutKey) || '{}'),
       windows: JSON.parse(sessionStorage.getItem(layoutKey) || '[]'),
@@ -196,7 +196,7 @@ function validateRecords(data: Workspace) {
         'sourceNote',
       ])
         requireValue(r[k] === undefined || typeof r[k] === 'string', id)
-      for (const k of ['due', 'completed', 'updated', 'contacted'])
+      for (const k of ['due', 'completed', 'updated', 'contacted', 'sentOn'])
         requireValue(r[k] === undefined || r[k] === '' || day(r[k]), id)
       if (id === 'tasks')
         requireValue(
@@ -204,6 +204,16 @@ function validateRecords(data: Workspace) {
             ['High', 'Medium', 'Low'].includes(r.priority) &&
             typeof r.done === 'boolean',
           id,
+        )
+      if (id === 'people' && r.lastConversation !== undefined)
+        requireValue(typeof r.lastConversation === 'string', 'conversation note')
+      if (id === 'tasks' && (r.personId !== undefined || r.sentOn !== undefined))
+        requireValue(
+          typeof r.personId === 'string' &&
+            day(r.due) &&
+            Array.isArray(data.people) &&
+            data.people.some((p) => p?.id === r.personId),
+          'linked client follow-up',
         )
       if (id === 'projects')
         requireValue(
@@ -232,7 +242,8 @@ function validateRecords(data: Workspace) {
         )
       if (id === 'day-plan') {
         const time = (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)
-        requireValue(day(r.due) && time(r.start) && time(r.end) && r.start < r.end, id)
+        const untimed = r.start === '' && r.end === ''
+        requireValue(day(r.due) && (untimed || (time(r.start) && time(r.end) && r.start < r.end)), id)
         requireValue(r.taskId === undefined || typeof r.taskId === 'string', id)
       }
     }
@@ -250,7 +261,7 @@ export function validateBackup(backup) {
       ['motion', 'matchWallpaper', 'tiled', 'page'].every((k) => typeof d[k] === 'boolean'),
     'desktop settings',
   )
-  requireValue(Array.isArray(d.widgets) && d.widgets.every((k) => widgets.includes(k)), 'widgets')
+  requireValue(Array.isArray(d.widgets) && d.widgets.every((k) => widgetIds.includes(k)), 'widgets')
   requireValue(
     object(d.layouts) &&
       Object.entries(d.layouts).every(
@@ -259,7 +270,7 @@ export function validateBackup(backup) {
           object(boxes) &&
           Object.entries(boxes).every(
             ([id, box]) =>
-              ['clock', ...widgets].includes(id) &&
+              ['clock', ...widgetIds].includes(id) &&
               validRect(box) &&
               object(box) &&
               Number.isFinite(box.z),
@@ -298,7 +309,7 @@ export async function restoreWorkspace(backup) {
       [wallpaperKey, d.wallpaper],
       [motionKey, d.motion ? 'on' : 'off'],
       [matchKey, d.matchWallpaper ? 'on' : 'off'],
-      ['koritsu.tile', d.tiled ? 'on' : 'off'],
+      [accountKey('koritsu.tile'), d.tiled ? 'on' : 'off'],
       [widgetsKey, JSON.stringify(d.widgets)],
       [widgetLayoutKey, JSON.stringify(d.layouts)],
     ])

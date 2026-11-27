@@ -1,9 +1,23 @@
+import { accountKey, hosted } from './account-scope.ts'
 import type { Workspace, Collection, Records } from './types.ts'
 import { collections } from './catalog.ts'
 import { today, shift } from './dates.ts'
-const DB_KEY = 'koritsu.workspace.v1'
+const DB_KEY = accountKey('koritsu.workspace.v1')
 export { DB_KEY }
-function initial(): Workspace {
+export function initial(mode: 'empty' | 'demo' = 'demo'): Workspace {
+  if (mode === 'empty')
+    return {
+      version: 1,
+      theme: 'olive',
+      tasks: [],
+      habits: [],
+      projects: [],
+      goals: [],
+      people: [],
+      notes: [],
+      'day-plan': [],
+      review: {},
+    }
   const day = today(),
     tomorrow = shift(day, 1),
     days = (n: number) => Array.from({ length: n }, (_, i) => shift(day, -i))
@@ -178,7 +192,7 @@ export function load(): Workspace {
       }
     }
   } catch {}
-  const data = initial()
+  const data = initial(hosted && window.top?.koritsuAccount?.user?.user_metadata.starter !== 'demo' ? 'empty' : 'demo')
   try {
     lastStored = JSON.stringify(data)
     localStorage.setItem(DB_KEY, lastStored)

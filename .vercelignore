@@ -1,0 +1,9 @@
+.git
+.env*
+*.docx
+docs/
+tests/
+.spec-workflow/
+.playwright-mcp/
+node_modules/
+dist/

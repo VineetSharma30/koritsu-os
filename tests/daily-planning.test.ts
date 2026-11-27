@@ -62,6 +62,9 @@ test('capture preserves note text and conversion prevents duplicate tasks', () =
   assert.throws(() => capture(data, 'tasks', '  '))
   assert.equal(data.tasks.length, 0)
   assert.equal(capture(data, 'tasks', 'Call Sam').title, 'Call Sam')
+  capture(data, 'habits', 'Read before bed')
+  assert.equal(data.habits[0].title, 'Read before bed')
+  assert.equal(habitLevel(data.habits[0], day), '')
   for (const source of [{ sourceNote: note.id }, { sourceRock: 'outcome' }]) {
     const base = { ...defaults('tasks'), ...source, title: 'Confirm dates' }
     const edit = {

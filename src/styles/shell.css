@@ -1,4 +1,14 @@
 :root{--wm-ease:cubic-bezier(.2,.9,.3,1)}
+#quick-capture-form,.client-fields{display:grid;gap:12px;min-width:0}
+#quick-capture-form{padding:16px}
+#quick-capture-form fieldset{border:0;padding:0;margin:0}
+#quick-capture-form [hidden]{display:none}
+.capture-types,.capture-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.capture-types legend,.capture-actions small{font:11px/1.5 var(--mono);color:var(--muted)}
+.capture-types label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;min-height:32px}
+.capture-types input{accent-color:var(--accent)}
+.capture-actions{justify-content:space-between}
+@media(pointer:coarse){#quick-capture-form input:not([type=radio]),#quick-capture-form select,#quick-capture-form textarea{font-size:16px}.capture-types label,.capture-actions button{min-height:44px}}
 body.desktop-session{height:100dvh;overflow:hidden;background:#10120f}
 .desktop-session #shell{height:100%;isolation:isolate}
 #shell-bar{position:absolute;z-index:3;top:0;left:0;right:0}
@@ -178,6 +188,7 @@ body.shell-terminal{display:flex;flex-direction:column;height:100dvh;min-height:
 .desk-card h2{font:normal 20px/1.2 var(--serif);letter-spacing:-.35px;border-bottom:1px solid var(--line)}
 .desk-card h2 a,.widget-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
 .desk-card h2 a{padding:11px 0}
+.capture-widget-button{width:100%;justify-content:center;white-space:nowrap}
 .desk-card h2 a .icon{color:var(--accent)}
 .desk-card h2 a small{margin-left:auto;font:11px var(--mono);color:var(--muted)}
 .widget-row{min-height:36px;font-size:13px;color:var(--text);border-radius:3px}

@@ -12,6 +12,7 @@
     "src/ui/html.ts",
     "vite.config.ts",
     "src/core/planning.ts",
+    "src/core/follow-ups.ts",
     "src/features/account/session.ts",
     "src/features/review/drafts.ts"
   ]

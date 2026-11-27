@@ -1,3 +1,4 @@
+import { accountKey, hosted } from '../core/account-scope.ts'
 import '../styles/workspace.css'
 import { fmt, today } from '../core/dates.ts'
 import { apps, appById, collections } from '../core/catalog.ts'
@@ -19,7 +20,7 @@ import { createManager, WINDOW_LIMIT } from './windows/manager.ts'
 type Backup = ReturnType<typeof import('../core/backup.ts').exportWorkspace>
 import { matchShortcut } from './shortcuts.ts'
 import { createWorkspaceMenu } from './menu.ts'
-import { capture } from '../core/planning.ts'
+import { bindCapture } from './quick-capture.ts'
 import { endSession } from '../features/account/session.ts'
 import { showLogin } from '../features/account/login.ts'
 import {
@@ -87,6 +88,11 @@ function workspaceAction(id) {
   switch (id) {
     case 'lock':
       dismiss()
+      if (hosted) {
+        shell.replaceChildren()
+        void import('../features/account/hosted.ts').then((auth) => auth.signOutHosted())
+        return
+      }
       endSession()
       document.querySelector<HTMLVideoElement>('.desktop-paper video')?.pause()
       showLogin()
@@ -289,6 +295,7 @@ function syncPlayback() {
 reducedMotion.addEventListener('change', syncPlayback)
 document.addEventListener('visibilitychange', syncPlayback)
 document.addEventListener('koritsu-unlocked', syncPlayback)
+document.addEventListener('koritsu-first-capture', () => modal('quick-capture'))
 document.addEventListener('pointerdown', syncPlayback)
 function paintShell() {
   document.documentElement.dataset.theme = effectiveTheme(data.theme)
@@ -465,8 +472,16 @@ overlay.addEventListener('submit', async (e) => {
   )
     field.value = ''
 })
+const exportKey = accountKey('koritsu.last-export.v1')
+function exportLabel() {
+  const raw = localStorage.getItem(exportKey)
+  const time = raw && new Date(raw)
+  return time && Number.isFinite(time.getTime())
+    ? 'Last export requested on this device · ' + time.toLocaleString()
+    : 'No export recorded on this device.'
+}
 const backupBody =
-  () => `<div class="backup-panel"><p>Save your records, review drafts, wallpaper, widgets and window layout in one file.</p>
+  () => `<div class="backup-panel"><p>Your records live in this browser profile at ${esc(location.host)}. Export an unencrypted copy to recover them on another device.</p><p class="backup-last" role="status">${esc(exportLabel())}</p>
   <button class="button primary" data-action="export-workspace">${icon('disk', 16)}Export workspace</button>
   <hr><label class="form-field">Import workspace<input type="file" accept=".json,application/json" id="backup-file"></label>
   <div id="backup-preview" role="status"></div></div>`
@@ -542,7 +557,7 @@ overlay.addEventListener('change', (e) => {
   }
   if (e.target.name === 'launch-app') refreshGroup()
 })
-function modal(kind) {
+function modal(kind, personId?: string) {
   const isThemes = kind === 'themes',
     existing = overlay.querySelector('dialog')
   const title = {
@@ -584,38 +599,17 @@ function modal(kind) {
   dlg.showModal()
   if (kind === 'launcher') populateLauncher()
   if (kind === 'quick-capture') {
-    const generation = data.restoreId
-    dlg.querySelector('.chooser-body').innerHTML =
-      `<form class="planning-form" id="quick-capture-form"><fieldset class="capture-types"><legend>Save as</legend><label><input type="radio" name="kind" value="tasks" checked> Task</label><label><input type="radio" name="kind" value="notes"> Note</label></fieldset><label class="form-field">Quick entry<textarea required name="text" rows="3" placeholder="What’s on your mind?"></textarea></label><p class="form-error" role="alert"></p><div class="capture-actions"><small>Enter to save · Shift + Enter for a new line</small><button type="submit" class="button primary">Capture</button></div></form>`
-    const form = dlg.querySelector('form'),
-      entry = form.querySelector<HTMLTextAreaElement>('[name=text]')
-    entry.focus()
-    entry.onkeydown = (e) => {
-      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-        e.preventDefault()
-        form.requestSubmit()
-      }
-    }
-    form.onsubmit = async (e) => {
-      e.preventDefault()
-      if (form.dataset.writing) return
-      form.dataset.writing = 'true'
-      const kind = form.querySelector<HTMLInputElement>('[name=kind]:checked').value,
-        text = entry.value
-      try {
-        const result = await updateWorkspace(generation, (w) => {
-          capture(w, kind, text)
-        })
-        data = result.workspace
+    bindCapture(
+      dlg.querySelector('.chooser-body'),
+      load(),
+      (workspace, message) => {
+        data = workspace
         refreshWidgets()
-        if (form.isConnected) dismiss()
-        shellNotice(kind === 'tasks' ? 'Task captured.' : 'Note captured.')
-      } catch (err) {
-        form.querySelector('.form-error').textContent = err.message
-      } finally {
-        delete form.dataset.writing
-      }
-    }
+        if (dlg.isConnected) dismiss()
+        shellNotice(message)
+      },
+      personId,
+    )
   }
 }
 function appearanceRefresh(selector) {
@@ -657,6 +651,10 @@ document.addEventListener('click', async (e) => {
   }
   if (el.dataset.openTask) {
     openRecord('tasks', el.dataset.openTask)
+    return
+  }
+  if (el.dataset.openPerson) {
+    openRecord('people', el.dataset.openPerson)
     return
   }
   if (el.dataset.result) {
@@ -766,6 +764,7 @@ document.addEventListener('click', async (e) => {
     return
   }
   switch (el.dataset.action) {
+    case 'quick-capture':
     case 'backup':
     case 'launcher':
     case 'widgets':
@@ -775,7 +774,6 @@ document.addEventListener('click', async (e) => {
     case 'show-desktop':
     case 'layout':
     case 'lock':
-    case 'quick-capture':
       workspaceAction(el.dataset.action)
       return
     case 'export-workspace': {
@@ -790,6 +788,13 @@ document.addEventListener('click', async (e) => {
         link.click()
         link.remove()
         setTimeout(() => URL.revokeObjectURL(url), 1000)
+        try {
+          localStorage.setItem(exportKey, new Date().toISOString())
+          const status = overlay.querySelector('.backup-last')
+          if (status) status.textContent = exportLabel()
+        } catch {
+          shellNotice('Export requested. This browser could not save the export date.')
+        }
       } catch {
         shellNotice('Could not export this workspace.')
       }
@@ -923,8 +928,21 @@ window.addEventListener('message', (e) => {
   }
   if (document.body.classList.contains('login-active')) return
   if (r.el.hidden || r.leaving) return
-  if (msg?.type === 'koritsu-open-record' && msg.app === 'tasks' && typeof msg.id === 'string') {
-    openRecord('tasks', msg.id)
+  if (
+    msg?.type === 'koritsu-client-capture' &&
+    r.id === 'people' &&
+    !overlay.firstChild &&
+    data.people.some((p) => p.id === msg.personId)
+  ) {
+    modal('quick-capture', msg.personId)
+    return
+  }
+  if (
+    msg?.type === 'koritsu-open-record' &&
+    !!appById(msg.app)?.singular &&
+    typeof msg.id === 'string'
+  ) {
+    openRecord(msg.app, msg.id)
     return
   }
   if (

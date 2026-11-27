@@ -1,4 +1,5 @@
-export const draftPrefix = 'koritsu.review-draft.v1.'
+import { accountKey } from '../../core/account-scope.ts'
+export const draftPrefix = accountKey('koritsu.review-draft.v1.')
 export const reviewFields = ['wins', 'lessons', 'next']
 const temporary = new Map<string, string>()
 const fieldKey = (week: string, field: string) => draftPrefix + week + '.' + field

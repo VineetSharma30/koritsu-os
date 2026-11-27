@@ -3,7 +3,8 @@ import type { Workspace, Task } from '../core/types.ts'
 import { today, fmt, dueLabel, recentDays } from '../core/dates.ts'
 import { appById } from '../core/catalog.ts'
 import { esc } from '../ui/html.ts'
-import { duePeople, habitLevel } from '../core/records.ts'
+import { habitLevel } from '../core/records.ts'
+import { upcomingFollowUps } from '../core/follow-ups.ts'
 import { icon } from '../ui/icons.ts'
 import { summary } from '../features/terminal/summary.ts'
 import { username } from '../features/account/session.ts'
@@ -13,6 +14,7 @@ export const appLink = (id, label, cls = '', accessibleName = '') =>
   `<a href="/${id}" class="${cls}" ${accessibleName ? 'aria-label="' + esc(accessibleName) + '"' : ''}>${label}</a>`
 export const tag = (s, cls = '') => (s ? `<span class="tag ${cls}">${esc(s)}</span>` : '')
 import { button } from '../ui/button.ts'
+import { followUpCard } from './client-follow-up.ts'
 export function sourceTaskButton(tasks: Task[], key: 'sourceRock' | 'sourceNote', id: string) {
   const linked = tasks.find((t) => t[key] === id)
   return linked
@@ -73,7 +75,7 @@ function appStatus(route: string, data: Workspace, day: string) {
       return (
         data.people.length +
         ' contacts · ' +
-        duePeople(data).length +
+        upcomingFollowUps(data).length +
         ' follow-ups due within a week'
       )
     case 'notes':
@@ -165,18 +167,21 @@ export function dashboard(data: Workspace, history: TerminalSession) {
   const done = focus.filter((t) => t.done).length
   const habits = data.habits,
     days = recentDays(),
-    people = duePeople(data)
+    followUps = upcomingFollowUps(data)
   const blocks = data['day-plan']
     .filter((b) => b.due === day)
     .sort((a, b) => a.start.localeCompare(b.start))
   return `<section class="hero"><div class="hero-scene" style="background-image:url(/assets/olive-range.webp)"></div><div class="hero-shade"></div><div class="hero-content"><div class="hero-date">${icon('plan', 14)}${fmt(day, { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}</div><h2>${greeting}, ${esc(profile(data).name)}<span>.</span></h2><p>${focus.length - done === 1 ? '1 task' : focus.length - done + ' tasks'} in focus <i>·</i> ${habits.filter((x) => x.days.includes(day)).length} of ${habits.length} habits complete</p>
   ${appLink('day-plan', 'Open day plan ' + icon('arrow', 15), 'hero-link')}</div><div class="wallpaper-label">${icon('sunrise', 13)} <span>Olive Dusk</span></div></section>
-  <div class="overview-planning">${bigRocks(data, day)}<button class="button outline capture-launch" data-action="workspace-control" data-control="quick-capture">${icon('plus', 15)} Quick capture</button></div>
+  <div class="overview-planning">${bigRocks(data, day)}</div>
   <div class="desktop-grid"><section class="panel focus-panel">${header('focus', 'Today’s focus', 'tasks', focus.length)}
   <div class="focus-list">${
     focus
       .slice(0, 3)
-      .map((t) => taskRow(t))
+      .map((t) => {
+        const person = t.personId && data.people.find((p) => p.id === t.personId)
+        return person ? followUpCard(t, person) : taskRow(t)
+      })
       .join('') || empty('Your focus list is clear for today.')
   }</div>
   <div class="focus-footer"><span class="progress-track"><i style="width:${focus.length ? (done / focus.length) * 100 : 0}%"></i></span><span>${done} of ${focus.length} complete</span></div></section>
@@ -185,7 +190,7 @@ export function dashboard(data: Workspace, history: TerminalSession) {
       .slice(0, 3)
       .map(
         (b) =>
-          `<button data-action="edit" data-kind="day-plan" data-id="${esc(b.id)}"><time>${esc(b.start)}</time><span>${esc(b.title)}</span></button>`,
+          `<button data-action="edit" data-kind="day-plan" data-id="${esc(b.id)}"><time>${esc(b.start || 'Any time')}</time><span>${esc(b.title)}</span></button>`,
       )
       .join('') || empty('No time blocks scheduled.')
   }</div></section>
@@ -205,11 +210,11 @@ export function dashboard(data: Workspace, history: TerminalSession) {
       .join('') || empty('Create a daily habit in Habits.')
   }</div></section>
   <section class="panel people-panel">${header('people', 'Upcoming follow-ups', 'people')}<div class="follow-list">${
-    people
+    followUps
       .slice(0, 2)
       .map(
-        (p, i) =>
-          `<button class="follow-row" data-action="edit" data-kind="people" data-id="${esc(p.id)}">${personAvatar(p.title, i)}<span class="follow-name"><strong>${esc(p.title)}</strong><small>${esc(p.details || p.tag)}</small></span><span class="follow-date">${dueLabel(p.due)}</span></button>`,
+        (f, i) =>
+          `<button class="follow-row" data-action="${f.task ? 'linked-person' : 'edit'}" data-kind="people" data-id="${esc(f.person.id)}">${personAvatar(f.person.title, i)}<span class="follow-name"><strong>${esc(f.title)}</strong><small>${esc(f.detail)}</small></span><span class="follow-date">${dueLabel(f.due)}</span></button>`,
       )
       .join('') || empty('No follow-ups scheduled this week.')
   }</div></section>${terminalPanel(data, history)}</div>`

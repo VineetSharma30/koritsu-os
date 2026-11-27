@@ -1,0 +1,220 @@
+.embedded[data-app='agent'] {
+  --app-width: 1080px;
+}
+.embedded:not(.page-content) .workspace:has(.agent-chat) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+.embedded:not(.page-content) .agent-app:has(.agent-chat) {
+  display: flex;
+  flex-direction: column;
+}
+.embedded:not(.page-content) .agent-chat {
+  flex: 1 0 260px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: auto;
+}
+.agent-app .settings-nav {
+  margin-bottom: 0;
+}
+.agent-app {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  color: var(--text);
+}
+.agent-app p {
+  line-height: 1.55;
+}
+.agent-chat,
+.agent-connections > section,
+.agent-activity {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.agent-chat {
+  display: grid;
+  grid-template-rows: minmax(170px, 1fr) auto;
+  height: clamp(335px, 67dvh, 750px);
+}
+.agent-transcript,
+.agent-activity {
+  padding: clamp(12px, 3vw, 24px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.agent-welcome {
+  height: 100%;
+  min-height: min-content;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+}
+.agent-welcome > .icon {
+  color: var(--accent);
+}
+.agent-app h2 {
+  font: normal 22px var(--serif);
+}
+.agent-examples,
+.agent-buttons {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.agent-examples {
+  justify-content: center;
+}
+.agent-examples button {
+  white-space: normal;
+}
+.agent-line {
+  max-width: 88%;
+  width: fit-content;
+  padding: 10px 13px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  background: var(--deep);
+  overflow-wrap: anywhere;
+}
+.agent-line[data-speaker='user'] {
+  margin-left: auto;
+  background: var(--lift);
+  border: 1px solid var(--line);
+}
+.agent-line strong,
+.agent-composer > label,
+.agent-app small {
+  font: 11px/1.5 var(--mono);
+  color: var(--muted);
+}
+.agent-line p,
+.agent-line pre {
+  white-space: pre-wrap;
+  margin: 3px 0;
+  font-size: 14px;
+}
+.agent-composer {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 12px;
+}
+.agent-composer textarea,
+.agent-app select,
+.agent-connection input {
+  width: 100%;
+  min-width: 0;
+  background: var(--deep);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 8px;
+  font: inherit;
+}
+.agent-composer textarea {
+  resize: vertical;
+  max-height: 160px;
+}
+.agent-composer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.agent-composer-tools select {
+  width: auto;
+  max-width: 70%;
+  font-size: 12px;
+}
+.agent-notice:empty {
+  display: none;
+}
+.agent-notice {
+  font-size: 13px;
+  color: var(--accent);
+}
+.agent-connections {
+  display: grid;
+  gap: 14px;
+}
+.agent-connections > section,
+.agent-activity {
+  padding: 16px;
+}
+.agent-connections summary {
+  cursor: pointer;
+}
+.agent-connection {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--softline);
+}
+.agent-connection summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  min-height: 40px;
+}
+.agent-connection summary small {
+  display: block;
+}
+.agent-status {
+  font: 11px var(--mono);
+  color: var(--accent);
+}
+.agent-connection form,
+.agent-send-record {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.agent-send-record label,
+.agent-connection form label {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.agent-connection form button,
+.agent-send-record button {
+  min-height: 34px;
+}
+.agent-connections details > p,
+.agent-connections section > p,
+.agent-auto {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0;
+}
+.agent-auto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agent-auto input {
+  accent-color: var(--accent);
+}
+.agent-connections details:last-child:not(.agent-connection) {
+  margin-top: 14px;
+}
+@media (max-width: 520px) {
+  .agent-chat {
+    height: 70dvh;
+  }
+  .agent-line {
+    max-width: 95%;
+  }
+  .agent-app .settings-nav {
+    flex-wrap: wrap;
+  }
+  .agent-app input,
+  .agent-composer textarea {
+    font-size: 16px;
+  }
+}

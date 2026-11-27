@@ -25,6 +25,7 @@
 .login-handle{margin:-6px 0 2px;font:11px/1.5 var(--mono);color:var(--quiet)}
 .login-panel label{display:grid;gap:5px;color:var(--quiet);font:11px/1.4 var(--mono)}
 .login-panel [hidden]{display:none}
+.setup-choice select{font:14px/1.4 var(--sans);color:var(--ink);background:#171815;border:1px solid #717269;border-radius:5px;padding:8px;min-height:40px}
 .login-panel input{width:100%;min-width:0;border:0;border-bottom:1px solid #777970;background:transparent;border-radius:0;color:var(--ink);font:15px/1.4 var(--sans);padding:5px 0 8px}
 .login-panel input:focus-visible{outline:0;border-color:#eeeeda;box-shadow:0 1px #eeeeda}
 .login-panel input::placeholder{color:#a2a399}
@@ -80,3 +81,4 @@
   [data-style=studio] .login-calendar{left:50%;right:auto;transform:translate(-50%,-50%)}
   [data-style=horizon] .login-calendar{left:24px;right:auto}
 }
+.login-switch{justify-self:start;color:var(--quiet);font:12px/1.5 var(--sans);text-decoration:underline;text-underline-offset:3px}

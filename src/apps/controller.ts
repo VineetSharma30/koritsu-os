@@ -1,6 +1,7 @@
 import type { TerminalSession } from '../features/terminal/types.ts'
 import '../styles/workspace.css'
 import { isCollection } from '../core/catalog.ts'
+import { changeFollowUp, snoozeFollowUp } from '../core/follow-ups.ts'
 import type { EditorForm, PlanForm, FieldValue } from './editor-types.ts'
 
 import '../styles/apps.css'
@@ -54,6 +55,7 @@ const terminal =
     ? await import('../features/terminal/index.ts')
     : undefined
 const settings = route === 'settings' ? await import('../features/settings/view.ts') : undefined
+const agent = route === 'agent' ? await import('../features/agent/view.ts') : undefined
 let writeVersion = 0,
   pendingWrites = 0
 const state = {
@@ -151,10 +153,12 @@ function render() {
           ? reviewView(data, state.week)
           : route === 'settings'
             ? settings.settingsView(state.settings, state.commandQuery, data)
-            : collection(route, data, state)
+            : agent ? agent.view() : collection(route, data, state)
     body = pageHead(route, data, state.date) + content
   }
   shell.innerHTML = `<main id="workspace" class="workspace ${route === 'today' ? 'home-page' : 'inner-page'}">${body}</main>`
+  if (agent) agent.bind(shell, render)
+  if (route === 'settings' && state.settings === 'privacy') settings.bindPrivacy(shell, notify)
   if (reflection) {
     const field = document.querySelector<HTMLFormElement>('#review-form').elements[reflection.field]
     field.focus({ preventScroll: true })
@@ -340,8 +344,8 @@ async function submitItem(e) {
     elem.querySelector<HTMLInputElement>('[name=title]').focus()
     return
   }
-  if (kind === 'day-plan' && fields.end <= fields.start) {
-    error.textContent = 'End time must follow start time.'
+  if (kind === 'day-plan' && (fields.start || fields.end) && (!fields.start || fields.end <= fields.start)) {
+    error.textContent = 'Enter both times, with the end after the start, or leave both empty.'
     return
   }
   if (kind === 'goals') {
@@ -637,11 +641,47 @@ function actions(action, el) {
       break
     case 'schedule-task': {
       const t = data.tasks.find((t) => t.id === id)
-      if (t) openItem('day-plan', null, null, scheduleTask(t, data['day-plan']))
+      const block = t?.personId && data['day-plan'].find((b) => b.taskId === id)
+      if (block) openItem('day-plan', block.id)
+      else if (t) openItem('day-plan', null, null, scheduleTask(t, data['day-plan']))
+      break
+    }
+    case 'capture-client':
+      parent.postMessage({ type: 'koritsu-client-capture', personId: id }, location.origin)
+      break
+    case 'promise-send':
+    case 'promise-reply':
+    case 'promise-reopen': {
+      const next =
+        action === 'promise-send' ? 'send' : action === 'promise-reply' ? 'reply' : 'reopen'
+      planChange(
+        (w) => changeFollowUp(w, id, next),
+        el,
+        next === 'send'
+          ? 'Marked sent. Waiting for a reply.'
+          : next === 'reply'
+            ? 'Reply recorded. Follow-up closed.'
+            : 'Follow-up reopened.',
+      )
+      break
+    }
+    case 'promise-snooze': {
+      const task = data.tasks.find((t) => t.id === id)
+      if (task && !task.done)
+        planningDialog(
+          'Snooze follow-up',
+          `<p>${esc(task.title)}</p><label class="form-field">Next follow-up date<input type="date" required name="due" value="${shift(task.due > today() ? task.due : today(), 1)}"></label>`,
+          'Save date',
+          (w, v) => snoozeFollowUp(w, id, task, v.due),
+        )
       break
     }
     case 'linked-task':
-      parent.postMessage({ type: 'koritsu-open-record', app: 'tasks', id }, location.origin)
+    case 'linked-person':
+      parent.postMessage(
+        { type: 'koritsu-open-record', app: action === 'linked-person' ? 'people' : 'tasks', id },
+        location.origin,
+      )
       break
     case 'move-block':
     case 'keep-block': {
@@ -780,18 +820,31 @@ function actions(action, el) {
       if (!r) break
       openDialog(
         'Delete ' + appById(k).singular,
-        `<div class="delete-content"><p>Delete “${esc(r.title)}” from your workspace?</p><div class="form-actions"><span></span><button class="button outline" data-action="edit" data-kind="${k}" data-id="${esc(id)}">Cancel</button><button class="button danger" data-action="delete" data-kind="${k}" data-id="${esc(id)}">Delete</button></div></div>`,
+        `<div class="delete-content"><p>Delete “${esc(r.title)}” from your workspace?${k === 'people' && data.tasks.some((t) => t.personId === id) ? ' Linked follow-ups will become ordinary tasks.' : ''}</p><div class="form-actions"><span></span><button class="button outline" data-action="edit" data-kind="${k}" data-id="${esc(id)}">Cancel</button><button class="button danger" data-action="delete" data-kind="${k}" data-id="${esc(id)}">Delete</button></div></div>`,
         'trash',
       )
       break
     }
     case 'delete': {
       const k = el.dataset.kind
-      data[k] = data[k].filter((x) => x.id !== id)
-      commit()
-      dismiss()
-      render()
-      report('Item deleted.')
+      planChange(
+        (w) => {
+          w[k] = w[k].filter((x) => x.id !== id)
+          if (k === 'people')
+            for (const t of w.tasks) {
+              if (t.personId === id) {
+                delete t.personId
+                delete t.sentOn
+              }
+            }
+          if (k === 'tasks')
+            for (const b of w['day-plan']) {
+              if (b.taskId === id) delete b.taskId
+            }
+        },
+        el,
+        'Item deleted.',
+      )
       break
     }
   }

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "connectors": "node --env-file-if-exists=.env server/start.ts",
     "start": "vite",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.core.json && tsc --noEmit",
@@ -20,5 +21,8 @@
   },
   "engines": {
     "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2"
   }
 }

@@ -1,0 +1,9 @@
+import './privacy.css'
+
+export const policyHtml = `
+<p>The hosted desktop uses Supabase Auth to store your username and password verifier. A self-hosted local profile keeps its verifier on this device. Organizer records are saved in browser storage. Anyone with access to that storage or an exported file can read those records.</p>
+<p>Choosing Save online copy stores your organizer records, review drafts and desktop preferences in your private Supabase account backup. You can restore or delete the copy in Settings → Privacy &amp; data. A downloaded file stays wherever you saved it.</p>
+<p>Local chat runs on your device. Choosing a cloud assistant sends your message, local date and recent conversation with that assistant through the connector to its API. Providers can retain API data under their own terms. Local search results and the rest of your workspace stay on this device unless you share them.</p>
+<p>Requesting an external list retrieves titles and dates from the selected service. Those results are excluded from AI conversation context. Sending a copy shares the selected title, date and times with the destination. Google Keep also receives the selected note text. Google Takeout imports are processed on this device.</p>
+<p>The Render connector holds API keys and access tokens in server memory for up to eight hours, until disconnected, or until the service restarts. Disconnecting stops future access from that session. You can also revoke access in the provider account or remove copies in the destination service. Hosting providers may keep ordinary request logs.</p>
+<p>Chat and activity keep up to 100 entries in this tab. Backups exclude chat, provider keys, passwords and Terminal transcripts. Erasing local organizer records and deleting an online copy are separate controls.</p>`

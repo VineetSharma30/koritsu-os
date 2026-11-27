@@ -23,10 +23,10 @@ npm run dev
 ```
 
 1. Open the local URL printed by Vite, usually [localhost:5173](http://localhost:5173).
-2. Choose a username and a password of at least eight characters, then select **Create & enter desktop**. The new workspace opens with editable sample records.
-3. Press **Alt + Shift + C**, choose **Task**, type something you need to do today, and press **Enter**. Open **Tasks** from the dock to see it. Choose **Note** in the same dialog to capture a thought. **Shift + Enter** adds a line before saving.
+2. Choose a username and a password of at least eight characters. Select **Start my workspace** to begin empty or **Explore demo** to try sample records. Then select **Create & enter desktop**.
+3. In **Quick capture**, type a task such as “Pick up groceries,” choose **Habit** for a routine such as “Read before bed,” or choose **Note** to save a thought. Press **Enter** to save. Reopen Quick capture anytime with the **+** in the topbar or **Alt + Shift + C**.
 
-Your profile and records belong to this browser profile and site address. Use the same address when you return. Signing in requires localhost or HTTPS.
+On the [hosted desktop](https://koritsu-os.vercel.app), select **Create an account** and choose a username and password. Keep the password somewhere safe. Username accounts have no email recovery. In a local installation, your profile belongs to this browser profile and site address. Signing in requires localhost or HTTPS.
 
 ## The desktop
 
@@ -51,7 +51,7 @@ You can keep **nine windows** open across all desks. Each Terminal session and m
 
 Select the palette name in the topbar to choose a still wallpaper or one of four anime video loops. Enable **Match wallpaper** to apply its colors to the desktop and apps. Live wallpaper pauses when an app fills the page, the browser tab is hidden, or reduced motion is enabled.
 
-Choose **Widgets** beside the desktop clock to show **Focus tasks**, **Day plan**, **Daily habits**, or **Follow-ups**. Right-click the desktop and choose **Move & resize widgets**. Drag a widget to move it or drag an edge or corner to resize it, then select **Done**. Phone and desktop layouts are saved separately.
+Choose **Widgets** beside the desktop clock to show **Quick capture**, **Focus tasks**, **Day plan**, **Daily habits**, or **Follow-ups**. Select **+ Quick capture** to open the form and choose what to save. Right-click the desktop and choose **Move & resize widgets**. Drag a widget to move it or drag an edge or corner to resize it, then select **Done**. Phone and desktop layouts are saved separately.
 
 Open **Settings** from the topbar or with **Alt + Shift + S**. **Profile & login** lets you choose Clockwork Orbital, Studio Clock, or Wallpaper Horizon. **Key map** lists the keyboard controls, including shortcuts for windows and widgets.
 
@@ -74,6 +74,40 @@ Open **Settings** from the topbar or with **Alt + Shift + S**. **Profile & login
 | **Notes** | Keep an idea or meeting note, then use **Create task** when it calls for action. The original note stays linked. |
 | **Review** | Compare the week’s **Full** and **Min** habit totals and write a reflection. Fields save drafts as you type. Select text in **What matters next week?** and choose **Create task** to act on it. |
 
+### Follow up with a client
+
+1. Choose **Quick capture** (the **+** in the topbar), select **Client follow-up**, and type **Send Anya the revised quote on Friday**. Check the suggested contact and date, add the last conversation note if you have one, and select **Capture**. You can create Anya here or start from **Add follow-up** on an existing People card.
+2. Open **Day Plan** and select Friday. The promise and Anya’s last conversation appear together, even on a day with no time blocks. **Snooze** changes the follow-up date. **Schedule** reserves a time block you can edit separately.
+3. After sending the quote yourself, choose **Mark sent**. People, Tasks, and Day Plan now show **Waiting on Anya**. Choose **Record reply** when she responds. Her card keeps the closed follow-up, and Tasks counts it as completed.
+
+
+## Agent Manager
+
+Open **Agent Manager** from the dock. **Chat** starts with Koritsu local and works offline once the app is loaded. “I have a meeting tomorrow” adds a date-only Day Plan entry. “Schedule a team meeting tomorrow at 3pm for 45 minutes” reserves that time and checks for overlaps. Open the result to edit it. **Activity** links back to the organizer records changed in this chat.
+
+| Try saying | What happens |
+| --- | --- |
+| Add task: buy groceries tomorrow | Adds a task with a due date. |
+| Add habit Read before bed | Creates the habit. “Log habit Read before bed Min” records a minimum check-in. |
+| Add note: Packing list | Saves a note. You can also add contacts, goals and projects. |
+| Show my calendar tomorrow | Lists tomorrow’s local Day Plan entries. |
+| Big rock: Finish the first draft | Adds a daily outcome. “Day note: …” and “Weekly review: …” also work. |
+
+**Connections** lets you choose an OpenAI, Anthropic or Gemini API account and model. Select the connected provider below the message box to continue in the same chat. The provider receives your message and up to six recent messages from conversations with that provider. Suggested changes show their fields before you apply them. Local commands work without a provider account.
+
+- **Google Calendar.** Authorize Calendar, then ask “Show my Google Calendar tomorrow.” Send a Day Plan entry to the primary calendar, or turn on automatic copying of new meetings from chat while Agent Manager is open. A date-only meeting appears as a free, all-day event.
+- **Todoist and TickTick.** Connect a Todoist personal API token or authorize TickTick. Choose a task to send a copy. Ask “Show my Todoist tasks” or “Show my TickTick tasks in Personal.” TickTick uses the project you select.
+- **Google Keep.** Individuals can import text and checklist JSON files from Google Takeout. The live listing and note creation options require API access permitted by a managed Google Workspace organization. Account eligibility and administrator approval apply.
+- **Privacy & data.** In Settings, export or restore your workspace, download or clear the current tab’s chat, disconnect providers, or erase organizer records using your local password. A public copy of the privacy policy is available at `/privacy/`. Cloud API accounts are separate from desktop login.
+
+### Enable online connections
+
+Development and preview servers include the connector. For Google and TickTick, copy `.env.example` to `.env`, register a web OAuth app with the provider, and enter its client ID and secret. Enable Google Calendar API and, for eligible managed accounts, Google Keep API in the Google Cloud project. Register the exact callback URL, for example `http://127.0.0.1:5173/api/agent/callback`. Open Koritsu at that same origin and restart the server after changing configuration. Users enter their own AI keys and Todoist tokens in Connections.
+
+For a hosted installation, serve `dist/` at an HTTPS origin, set `KORITSU_ORIGIN` to that origin without a trailing slash, run `npm run connectors` on the host, and reverse-proxy `/api/agent/` to its loopback port (8787 by default). Use a single connector process for its in-memory sessions. A static-only host supports local chat and Keep file import. Connections expire within eight hours or when the connector restarts. Reauthorize expired access in Connections.
+
+[Google Calendar](https://developers.google.com/workspace/calendar/api/guides/create-events) · [Google Keep API](https://developers.google.com/workspace/keep/api/guides) · [Todoist API](https://developer.todoist.com/api/v1/) · [TickTick developer portal](https://developer.ticktick.com/) · [OpenAI API](https://developers.openai.com/api/docs/quickstart) · [Claude API](https://platform.claude.com/docs/en/api/messages/create) · [Gemini API](https://ai.google.dev/gemini-api/docs/text-generation)
+
 ## Terminal
 
 Open **Terminal** from the dock. Enter these commands at the Koritsu prompt. Dates accept `today`, `tomorrow`, or a calendar date such as `2027-01-15`.
@@ -93,9 +127,9 @@ Select **+** beside the Terminal window name to start another session. Each sess
 
 ## Back up and restore
 
-Open **Applications → Workspace backup** and choose **Export workspace** to download a JSON file. It includes organizer records, reviews and their drafts, appearance settings, widgets, and window layouts.
+Open **Applications → Workspace backup** to see where records live and when this device last requested an export. Choose **Export workspace** to download a JSON file. It includes organizer records, reviews and their drafts, appearance settings, widgets, and window layouts.
 
-To move to another browser, create a local profile there first. Open **Workspace backup → Import workspace**, choose the file, and check the record and review counts. Select **Restore workspace** to replace that browser’s current workspace. Records and backups are unencrypted. Login credentials and Terminal transcripts are excluded from the export.
+To use the same records on another device, choose **Settings → Privacy & data → Save online copy** on the hosted desktop. Sign in on the other device and choose **Restore online copy**. Each save replaces the previous online copy. You can also transfer a file with **Workspace backup → Import workspace**. Check the record and review counts before restoring. Downloaded backups contain readable records. Login credentials and Terminal transcripts are excluded.
 
 ## Development
 
@@ -104,7 +138,7 @@ To move to another browser, create a local profile there first. Open **Workspace
 | `npm run dev` | Start the development server. |
 | `npm test` | Run the workspace, planning, and profile tests. |
 | `npm run typecheck` | Check TypeScript across the project, with stricter checks on core modules. |
-| `npm run build` | Type-check and build the static site, including direct entry pages for all 11 apps. |
+| `npm run build` | Type-check and build the static site, including direct entry pages for every app and the public privacy policy. |
 | `npm run preview` | Serve the generated build locally. |
 | `npm run format` | Format TypeScript sources and tests. |
 

@@ -36,7 +36,7 @@ export function formFields(kind, r) {
     kind === 'people' ? 'Next follow-up' : kind === 'day-plan' ? 'Date' : 'Due date',
     'due',
     r.due,
-    { type: 'date', required: kind === 'day-plan' },
+    { type: 'date', required: kind === 'day-plan' || !!r.personId },
   )
   const category = field(kind === 'people' ? 'Relationship' : 'Category', 'tag', r.tag)
   if (kind === 'tasks')
@@ -89,6 +89,10 @@ export function formFields(kind, r) {
         )
         .join('') +
       '</select></div>' +
+      field('Last conversation', 'lastConversation', r.lastConversation, {
+        type: 'textarea',
+        wide: true,
+      }) +
       details
     )
   if (kind === 'notes') return title + category + details
@@ -97,8 +101,8 @@ export function formFields(kind, r) {
       title +
       date +
       category +
-      field('Start time', 'start', r.start, { type: 'time', required: true }) +
-      field('End time', 'end', r.end, { type: 'time', required: true })
+      field('Start time (optional)', 'start', r.start, { type: 'time' }) +
+      field('End time (optional)', 'end', r.end, { type: 'time' })
     )
 }
 export function itemForm(kind, record, existing) {

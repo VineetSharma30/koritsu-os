@@ -1,3 +1,4 @@
+import { accountKey } from '../../core/account-scope.ts'
 import { themes } from '../../core/catalog.ts'
 import { icon } from '../../ui/icons.ts'
 
@@ -109,9 +110,9 @@ const retiredWallpapers = new Map([
   ['alps', 'gojo-neon-nights'],
   ['ember-drift', 'gojo-neon-nights'],
 ])
-export const wallpaperKey = 'koritsu.wallpaper.v1',
-  motionKey = 'koritsu.motion.v1',
-  matchKey = 'koritsu.match-wallpaper.v1'
+export const wallpaperKey = accountKey('koritsu.wallpaper.v1'),
+  motionKey = accountKey('koritsu.motion.v1'),
+  matchKey = accountKey('koritsu.match-wallpaper.v1')
 function setting(key) {
   try {
     return localStorage.getItem(key)

@@ -1,4 +1,5 @@
-import type { Bounds, Desk } from '../../core/types.ts'
+import { accountKey } from '../../core/account-scope.ts'
+import type { AppId, Bounds, Desk } from '../../core/types.ts'
 export interface ManagedWindow {
   id: string
   el: HTMLElement
@@ -11,11 +12,11 @@ export interface ManagedWindow {
 import { windowApp, windowLabel, windowUrl, terminalNumber, transcriptKey } from '../sessions.ts'
 import { icon } from '../../ui/icons.ts'
 
-export const layoutKey = 'koritsu.windows.v1'
+export const layoutKey = accountKey('koritsu.windows.v1')
 const clamp = (n, min, max) => Math.min(Math.max(n, min), Math.max(min, max))
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const easing = 'cubic-bezier(.2,.9,.3,1)'
-const preferredWidths = {
+const preferredWidths: Record<AppId, number> = {
   today: 980,
   'day-plan': 780,
   tasks: 850,
@@ -25,6 +26,7 @@ const preferredWidths = {
   people: 820,
   notes: 880,
   review: 820,
+  agent: 1080,
   terminal: 780,
   settings: 800,
 }
@@ -46,7 +48,7 @@ export function createManager(
   let tiled = true,
     pageId = ''
   try {
-    tiled = localStorage.getItem('koritsu.tile') !== 'off'
+    tiled = localStorage.getItem(accountKey('koritsu.tile')) !== 'off'
   } catch {}
   const tiles = new Map<string, Bounds>()
   const desks = document.createElement('nav')
@@ -74,8 +76,11 @@ export function createManager(
   }
   function singleBounds(id, width = stage.clientWidth, height = stage.clientHeight) {
     const w = Math.min(preferredWidths[windowApp(id).id], Math.round(width * 0.94))
-    const h = Math.min(id === 'today' ? 760 : 660, Math.round(height * 0.96))
+    const h = Math.min(id === 'today' || id === 'agent' ? 760 : 660, Math.round(height * 0.96))
     return { x: Math.round((width - w) / 2), y: Math.round((height - h) / 2), w, h }
+  }
+  function restoredBounds(id: string, b: Bounds): Bounds {
+    return b && [b.x, b.y, b.w, b.h].every(Number.isFinite) ? b : singleBounds(id)
   }
   function initial(id) {
     const b = singleBounds(id),
@@ -302,7 +307,7 @@ export function createManager(
     if (!tiled) {
       tiled = true
       try {
-        localStorage.setItem('koritsu.tile', 'on')
+        localStorage.setItem(accountKey('koritsu.tile'), 'on')
       } catch {}
     }
     for (const id of ids) {
@@ -345,10 +350,11 @@ export function createManager(
       r.minimized = true
     }
     for (const { id, bounds } of layout.windows) {
-      const r = find(id) || create(id, bounds)
+      const box = restoredBounds(id, bounds)
+      const r = find(id) || create(id, box)
       records.delete(id)
       records.set(id, r)
-      r.bounds = bounded(bounds)
+      r.bounds = bounded(box)
       r.minimized = false
     }
     for (const id of layout.stack) {
@@ -360,7 +366,7 @@ export function createManager(
     pageId = layout.page ? active : ''
     document.body.classList.toggle('page-session', !!pageId)
     try {
-      localStorage.setItem('koritsu.tile', tiled ? 'on' : 'off')
+      localStorage.setItem(accountKey('koritsu.tile'), tiled ? 'on' : 'off')
     } catch {}
     sync('push')
   }
@@ -428,12 +434,7 @@ export function createManager(
       saved = JSON.parse(sessionStorage.getItem(layoutKey) || '[]')
     } catch {}
     if (!Array.isArray(saved)) saved = []
-    const valid = saved.filter(
-      (e) =>
-        windowApp(e?.id) &&
-        e.bounds &&
-        ['x', 'y', 'w', 'h'].every((k) => Number.isFinite(e.bounds[k])),
-    )
+    const valid = saved.filter((e) => windowApp(e?.id) && e.bounds)
     const recent = [...new Set(valid.map((e) => e.id).reverse())]
     const kept = new Set(
       [
@@ -445,7 +446,7 @@ export function createManager(
       .filter((e) => kept.has(e.id))
       .sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0))) {
       if (records.has(entry.id)) continue
-      const r = create(entry.id, entry.bounds)
+      const r = create(entry.id, restoredBounds(entry.id, entry.bounds))
       r.minimized = !!entry.minimized
     }
     if (Array.isArray(saved)) {
@@ -490,7 +491,7 @@ export function createManager(
     tiled = !tiled
 
     try {
-      localStorage.setItem('koritsu.tile', tiled ? 'on' : 'off')
+      localStorage.setItem(accountKey('koritsu.tile'), tiled ? 'on' : 'off')
     } catch {}
     sync('none')
   }

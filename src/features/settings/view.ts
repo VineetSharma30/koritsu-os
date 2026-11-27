@@ -4,9 +4,13 @@ import { commandGroups, commandFlags } from '../terminal/commands.ts'
 import { shortcuts } from '../../desktop/shortcuts.ts'
 import { profileSettings } from '../account/login.ts'
 
+import { privacyView } from './privacy.ts'
+export { bindPrivacy } from './privacy.ts'
+
 const pages = {
   workspace: 'Workspace',
   profile: 'Profile & login',
+  privacy: 'Privacy & data',
   keys: 'Key map',
   commands: 'Command reference',
 }
@@ -72,6 +76,7 @@ export function settingsView(section, query, data) {
     .join('')
   let body
   if (section === 'profile') body = profileSettings(data)
+  else if (section === 'privacy') body = privacyView()
   else if (section === 'keys') body = keyMap()
   else if (section === 'commands')
     body = `<label class="settings-search">${icon('search', 16)}<input type="search" id="command-search" aria-label="Search commands" placeholder="Search commands or flags" value="${esc(query)}"></label><div id="command-reference">${commandReference(query)}</div>`

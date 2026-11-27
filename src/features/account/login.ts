@@ -1,9 +1,10 @@
 import '../../styles/login.css'
+import { hosted } from '../../core/account-scope.ts'
 import { load, DB_KEY } from '../../core/workspace.ts'
 import { esc } from '../../ui/html.ts'
 import { getWallpaper, wallpaperKey } from '../appearance/picker.ts'
 import { icon, mark } from '../../ui/icons.ts'
-import { authenticate, createAccount, signedIn } from './session.ts'
+import { authenticate, createAccount, signedIn, username } from './session.ts'
 import { profile, loginStyles } from './profile.ts'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -103,7 +104,9 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
       <form class="login-panel"><h1 id="login-title"></h1><p class="login-handle"></p>
       <label class="login-user">Username<input name="username" autocomplete="username" maxlength="31" autocapitalize="none" spellcheck="false" placeholder="Choose a username"></label>
       <label>Password<input type="password" name="password" required></label><p class="login-error" role="alert"></p>
-      <button class="login-submit" type="submit"><span></span>${icon('arrow', 17)}</button></form>`
+      <label class="setup-choice">Starting workspace<select name="starter"><option value="empty">Start my workspace · empty</option><option value="demo">Explore demo · sample records</option></select></label>
+      <button class="login-submit" type="submit"><span></span>${icon('arrow', 17)}</button>
+      ${hosted ? '<button class="login-switch" type="button"></button>' : ''}</form>`
     document.body.append(dlg)
     document.body.classList.add('login-active')
     const form = dlg.querySelector('form'),
@@ -163,17 +166,23 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
       if (dlg.dataset.style === 'orbital' && !frame) drawDial(canvas, now)
     }
     function paint() {
-      const p = profile(load())
-      creating = !p.username
+      const p = profile(username() ? load() : {})
+      if (!hosted) creating = !p.username
       dlg.dataset.style = p.style
       dlg.style.setProperty('--login-wall', 'url("' + getWallpaper().image + '")')
-      dlg.querySelector('h1').textContent = creating ? 'Create your profile' : p.name
-      dlg.querySelector('.login-handle').textContent = creating
+      dlg.querySelector('h1').textContent = creating ? 'Create your profile' : hosted ? 'Welcome back' : p.name
+      dlg.querySelector('.login-handle').textContent = hosted
+        ? creating ? 'Choose a username for your Koritsu account.' : 'Sign in to your Koritsu desktop.'
+        : creating
         ? 'Local desktop account'
         : p.username + '@koritsu'
-      user.parentElement.hidden = !creating
-      user.required = creating
-      user.disabled = !creating
+      user.parentElement.hidden = !creating && !hosted
+      user.required = creating || hosted
+      user.disabled = !creating && !hosted
+      user.placeholder = creating ? 'Choose a username' : 'Your username'
+      if (hosted) form.querySelector('.login-switch').textContent = creating ? 'Already have an account? Sign in' : 'Create an account'
+      form.querySelector<HTMLElement>('.setup-choice').hidden =
+        !creating || localStorage.getItem(DB_KEY) !== null
       password.autocomplete = creating ? 'new-password' : 'current-password'
       password.minLength = creating ? 8 : 1
       password.placeholder = creating ? 'At least 8 characters' : 'Enter your password'
@@ -188,6 +197,15 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
         paint()
     }
     dlg.addEventListener('cancel', (e) => e.preventDefault())
+    const toggle = form.querySelector<HTMLButtonElement>('.login-switch')
+    if (toggle) toggle.onclick = () => {
+      if (signing) return
+      creating = !creating
+      password.value = ''
+      error.textContent = ''
+      paint()
+      user.focus()
+    }
     form.addEventListener('submit', async (e) => {
       e.preventDefault()
       if (signing) return
@@ -195,10 +213,21 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
       form.querySelector('button').disabled = true
       error.textContent = ''
       try {
-        if (creating) await createAccount(user.value, password.value)
+        let firstCapture = false
+        if (hosted) {
+          const { loginWithHandle } = await import('./hosted.ts')
+          await loginWithHandle(user.value, password.value, creating, form.querySelector<HTMLSelectElement>('[name=starter]').value)
+        } else if (creating)
+          firstCapture = await createAccount(
+            user.value,
+            password.value,
+            form.querySelector<HTMLSelectElement>('[name=starter]').value === 'empty'
+              ? 'empty'
+              : 'demo',
+          )
         else await authenticate(password.value, true)
         password.value = ''
-        if (prepareDesktop) await prepareDesktop()
+        if (prepareDesktop && !hosted) await prepareDesktop()
         form.inert = true
         if (dlg.dataset.style === 'orbital' && canAnimate()) {
           dlg.dataset.phase = 'windup'
@@ -217,6 +246,7 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
           560,
           'cubic-bezier(.65,0,.35,1)',
         )
+        if (hosted) { location.reload(); return }
         clearInterval(timer)
         cancelAnimationFrame(frame)
         motion.removeEventListener('change', syncMotion)
@@ -228,6 +258,7 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
         document.body.classList.remove('login-active')
         pending = null
         document.dispatchEvent(new Event('koritsu-unlocked'))
+        if (firstCapture) document.dispatchEvent(new Event('koritsu-first-capture'))
         resolve()
       } catch (err) {
         form.inert = false
@@ -244,7 +275,7 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
     })
     dlg.showModal()
     paint()
-    ;(creating ? user : password).focus({ preventScroll: true })
+    ;(creating || hosted ? user : password).focus({ preventScroll: true })
     dlg.dataset.phase = 'entering'
     play(dlg, [{ clipPath: point }, { clipPath: circle }], 1150, 'cubic-bezier(.65,0,.35,1)').then(
       () => {

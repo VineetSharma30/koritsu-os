@@ -13,6 +13,8 @@ export interface Task extends BaseRecord {
   nextAction?: string
   sourceRock?: string
   sourceNote?: string
+  personId?: string
+  sentOn?: string
 }
 export interface Habit extends BaseRecord {
   days: string[]
@@ -38,6 +40,7 @@ export interface Person extends BaseRecord {
   contacted?: string
   cadence?: number
   contactDays?: string[]
+  lastConversation?: string
 }
 export interface Note extends BaseRecord {
   updated: string
@@ -59,7 +62,7 @@ export interface Records {
 }
 export type Collection = keyof Records
 export type OrganizerRecord = Records[Collection]
-export type AppId = Collection | 'today' | 'review' | 'settings' | 'terminal'
+export type AppId = Collection | 'today' | 'review' | 'settings' | 'terminal' | 'agent'
 export interface App {
   id: AppId
   icon: string

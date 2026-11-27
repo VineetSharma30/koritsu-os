@@ -1,3 +1,4 @@
+import { accountKey } from '../core/account-scope.ts'
 import { appById } from '../core/catalog.ts'
 
 // The first Terminal keeps its original route and saved transcript.
@@ -23,4 +24,4 @@ export function windowFromLocation(url) {
   return app === 'terminal' && terminalNumber(id) ? id : appById(app) ? app : ''
 }
 export const transcriptKey = (id) =>
-  id === 'terminal' ? 'koritsu.terminal.v1' : 'koritsu.terminal.v1.' + id
+  id === 'terminal' ? accountKey('koritsu.terminal.v1') : accountKey('koritsu.terminal.v1.') + id

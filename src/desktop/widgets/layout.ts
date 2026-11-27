@@ -1,4 +1,5 @@
-export const widgetLayoutKey = 'koritsu.widget-layout.v1'
+import { accountKey } from '../../core/account-scope.ts'
+export const widgetLayoutKey = accountKey('koritsu.widget-layout.v1')
 const storageKey = widgetLayoutKey
 const directions = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw']
 const limit = (value, min, max) => Math.max(min, Math.min(value, max))
@@ -19,7 +20,11 @@ export function createWidgetLayout(surface: HTMLElement, notice: (message: strin
     scrollFrame = 0
   const panels = () => [...canvas.querySelectorAll<HTMLElement>('[data-widget]')]
   const footer = surface.parentElement.querySelector<HTMLElement>('.arrange-tools')
-  const minimum = (id) => (id === 'clock' ? { w: 197, h: 134 } : { w: 165, h: 84 })
+  function minimum(id: string) {
+    if (id === 'clock') return { w: 197, h: 134 }
+    if (id === 'quick-capture') return { w: 132, h: mode === 'phone' ? 44 : 33 }
+    return { w: 165, h: 84 }
+  }
   function fit(id, box) {
     const min = minimum(id),
       width = canvas.clientWidth
@@ -49,19 +54,25 @@ export function createWidgetLayout(surface: HTMLElement, notice: (message: strin
     rects = new Map()
     for (const el of cards) {
       const id = el.dataset.widget,
-        clock = id === 'clock',
-        w = narrow ? width - pad * 2 : Math.min(340, width * 0.4)
-      const list = el.querySelector('.widget-items')
-      const rowHeight = id === 'tasks' ? 44 : 36
-      const h = clock
-        ? narrow
-          ? 144
-          : 200
-        : Math.min(3, Math.max(1, list.children.length)) * rowHeight + 61
+        clock = id === 'clock'
+      let w = narrow ? width - pad * 2 : Math.min(340, width * 0.4)
+      let h: number
+      if (id === 'quick-capture') {
+        const size = minimum(id)
+        w = size.w
+        h = size.h
+      } else if (clock) {
+        if (!narrow) w = Math.min(420, width * 0.5)
+        h = narrow ? 144 : 200
+      } else {
+        const list = el.querySelector('.widget-items')
+        const rowHeight = id === 'tasks' ? 44 : 36
+        h = Math.min(3, Math.max(1, list.children.length)) * rowHeight + 61
+      }
       const original = {
         x: clock || narrow ? pad : width - pad - w,
         y: clock ? (narrow ? 8 : y) : y,
-        w: clock && !narrow ? Math.min(420, width * 0.5) : w,
+        w,
         h,
         z: 1,
       }

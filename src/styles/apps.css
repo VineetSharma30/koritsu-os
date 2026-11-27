@@ -122,6 +122,21 @@
 .contact-card header {display:flex;gap:12px;align-items:center}
 .contact-card header>.icon-button{margin-left:auto;flex:none}
 .contact-card:focus-within{border-color:var(--accent)}
+.contact-promises,.plan-promises{display:grid;gap:9px;min-width:0}
+.promise-heading,.promise-meta,.promise-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.promise-heading,.promise-meta{justify-content:space-between}
+.promise-heading h4,.plan-promises h2{margin:0;font:normal 19px/1.3 var(--serif)}
+.plan-promises{margin:0 0 16px}
+.client-promise{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);background:var(--deep);border-radius:7px}
+.client-promise .card-name{justify-self:start;font-weight:600;overflow-wrap:anywhere}
+.promise-meta,.sent-date,.contact-promises summary{font:11px/1.5 var(--mono);color:var(--muted)}
+.promise-status{color:var(--accent)}
+.promise-status[data-state=closed]{color:var(--muted)}
+.conversation{margin:0;color:var(--muted);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.conversation b{display:block;font-size:11px}
+.contact-promises summary{cursor:pointer;padding:6px 0}
+.task-group .client-promise+.client-promise,.contact-promises details .client-promise{margin-top:6px}
+@media(pointer:coarse){.promise-actions .button,.promise-heading .button{min-height:44px}}
 #follow-up-form{padding:18px;display:grid;gap:14px}
 #follow-up-form>.button{justify-self:start}
 .review-save{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -254,8 +269,6 @@
 /* Use the short tile's vertical space for the app's records. */
 .daily-planning,.overview-planning{display:grid;gap:12px;margin:13px 0 17px;align-items:start}
 .daily-planning{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
-.overview-planning{grid-template-columns:minmax(0,1fr) auto}
-.capture-launch{align-self:start}
 .rocks-panel,.day-context{padding:14px 16px;min-width:0}
 .rocks-panel header,.day-context header,.rocks-panel footer,.capture-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .rocks-panel h2,.day-context h2{display:flex;gap:8px;align-items:center;margin:0;font:22px/1.2 var(--serif)}
@@ -282,7 +295,7 @@
 .habit-versions dt,.project-next strong{color:var(--accent)}.habit-versions dd{margin:0;color:var(--muted)}
 .habit-cell{font:10px var(--mono)}.task-next{display:block}
 .note-sheet header{flex-wrap:wrap}
-@media(max-width:560px){.overview-planning{grid-template-columns:1fr}.capture-launch{justify-self:start}.review-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.review-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .edit-issue{padding:12px;margin:12px 0;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;background:var(--deep)}
 .edit-issue h3{margin:0 0 8px;font-size:14px}
 .field-conflict{margin:12px 0 0;border:0;padding:0;min-width:0}
