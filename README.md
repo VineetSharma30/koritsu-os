@@ -93,7 +93,7 @@ Open **Agent Manager** from the dock. **Chat** starts with Koritsu local and wor
 | Show my calendar tomorrow | Lists tomorrow’s local Day Plan entries. |
 | Big rock: Finish the first draft | Adds a daily outcome. “Day note: …” and “Weekly review: …” also work. |
 
-**Connections** lets you choose an OpenAI, Anthropic or Gemini API account and model. Select the connected provider below the message box to continue in the same chat. The provider receives your message and up to six recent messages from conversations with that provider. Suggested changes show their fields before you apply them. Local commands work without a provider account.
+In **Agent Manager → Connections**, expand OpenAI, Claude or Gemini, follow **Get an API key** to the provider, and paste your key into Koritsu. Choose **Find models** to see chat model suggestions available with that key, or enter a model ID yourself. Select **Connect**, then choose the provider below the chat box. Model lookup sends no conversation. A chat request sends your message and up to six recent messages with that provider. You can review suggested changes before applying them.
 
 - **Google Calendar.** Authorize Calendar, then ask “Show my Google Calendar tomorrow.” Send a Day Plan entry to the primary calendar, or turn on automatic copying of new meetings from chat while Agent Manager is open. A date-only meeting appears as a free, all-day event.
 - **Todoist and TickTick.** Connect a Todoist personal API token or authorize TickTick. Choose a task to send a copy. Ask “Show my Todoist tasks” or “Show my TickTick tasks in Personal.” TickTick uses the project you select.

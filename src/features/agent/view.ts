@@ -38,6 +38,12 @@ const examples = [
 ]
 const tabs = ['Chat', 'Activity', 'Connections'] as const
 const models = { openai: 'gpt-4.1-mini', claude: 'claude-sonnet-4-6', gemini: 'gemini-2.5-flash' }
+const keyPages = {
+  openai: 'https://platform.openai.com/api-keys',
+  claude: 'https://platform.claude.com/settings/keys',
+  gemini: 'https://aistudio.google.com/apikey',
+  todoist: 'https://app.todoist.com/app/settings/integrations/developer',
+}
 let tab: (typeof tabs)[number] = 'Chat',
   assistant: Assistant = 'local',
   draft = '',
@@ -219,7 +225,7 @@ function row(p: Provider) {
     todoist: 'List and add tasks',
     ticktick: 'List and add tasks in a project',
     calendar: 'Read your agenda and add Day Plan entries',
-    keep: 'List and create notes with eligible managed Workspace access',
+    keep: 'Managed Workspace accounts need administrator approval for live notes. Personal accounts can import a Keep export below.',
   }[p]
   return (
     '<details class="agent-connection"><summary><span><b>' +
@@ -250,11 +256,12 @@ function row(p: Provider) {
             (ai
               ? '<label class="form-field">Model ID<input name="model" required value="' +
                 esc(models[p]) +
-                '"></label>'
+                '"></label><button type="button" class="button outline" data-models>Find models</button>'
               : '') +
             '<button class="button outline">Connect ' +
             esc(labels[p]) +
-            '</button></form>'
+            '</button><output class="agent-model-status" aria-live="polite"></output></form><a class="agent-key-link" target="_blank" rel="noopener noreferrer" href="' +
+            keyPages[p] + '">' + (ai ? 'Get an API key' : 'Find your Todoist API token') + '</a>'
           : '<button class="button outline" data-authorize="' +
             p +
             '">Authorize ' +
@@ -573,6 +580,45 @@ export function bind(root: HTMLElement, render: () => void) {
             location.origin,
           )),
     )
+  root.querySelectorAll<HTMLButtonElement>('[data-models]').forEach((button) => {
+    const form = button.form!
+    const token = form.querySelector<HTMLInputElement>('[name=token]')!
+    const input = form.querySelector<HTMLInputElement>('[name=model]')!
+    const status = form.querySelector<HTMLOutputElement>('output')!
+    function manual() {
+      form.querySelector('select[name=model]')?.replaceWith(input)
+      status.textContent = ''
+    }
+    token.addEventListener('input', manual)
+    button.onclick = async () => {
+      if (!token.reportValidity()) return
+      const key = token.value
+      button.disabled = true
+      status.textContent = 'Checking available models…'
+      try {
+        const result = await api<{ models: string[] }>('models', { provider: form.dataset.connect, token: key })
+        if (!form.isConnected || key !== token.value) return
+        manual()
+        if (!result.models.length) {
+          status.textContent = 'No chat models were listed. Enter a model ID from your provider.'
+          return
+        }
+        const select = document.createElement('select')
+        select.name = 'model'
+        select.required = true
+        select.add(new Option('Choose a model', ''))
+        for (const model of result.models) select.add(new Option(model, model))
+        select.add(new Option('Enter a model ID…', 'custom'))
+        select.value = result.models.includes(input.value) ? input.value : ''
+        select.onchange = () => { if (select.value === 'custom') { manual(); input.focus() } }
+        input.replaceWith(select)
+        status.textContent = 'Choose a model, then connect.'
+        select.focus()
+      } catch (e) {
+        if (form.isConnected && key === token.value) status.textContent = e.message
+      } finally { button.disabled = false }
+    }
+  })
   root.querySelectorAll<HTMLFormElement>('[data-connect]').forEach(
     (form) =>
       (form.onsubmit = (e) => {

@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { randomBytes } from 'node:crypto'
 import { readItems } from './read-items.ts'
-import { chat, isAi, requestJson, sendRecord, tickProjects, verifyKey } from './providers.ts'
+import { chat, isAi, listChatModels, requestJson, sendRecord, tickProjects, verifyKey } from './providers.ts'
 import type { Provider, Credential, Remote } from './providers.ts'
 
 type Session = {
@@ -157,6 +157,11 @@ export function createBridge(
         p = b.provider as Provider
       sweep()
       let s = sessions.get(id)
+      if (op === 'models' && isAi(p)) {
+        if (typeof b.token !== 'string' || !b.token.trim() || b.token.length > 2000)
+          throw Error('Enter your provider API key.')
+        return out(200, { models: await listChatModels(p, b.token.trim(), remote) })
+      }
       if (op === 'status') {
         const active = [...(s?.keys || [])]
           .filter(([, c]) => !c.expires || c.expires > Date.now())

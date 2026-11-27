@@ -36,6 +36,47 @@ const json = (headers: Record<string, string>, body: unknown) => ({
 })
 const google = 'https://www.googleapis.com/calendar/v3/calendars/primary/events'
 const tick = 'https://api.ticktick.com/open/v1'
+export async function listChatModels(p: Ai, token: string, remote: Remote = fetch) {
+  const url = new URL(
+    {
+      openai: 'https://api.openai.com/v1/models',
+      claude: 'https://api.anthropic.com/v1/models?limit=100',
+      gemini: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',
+    }[p],
+  )
+  const headers: Record<string, string> =
+    p === 'openai'
+      ? bearer(token)
+      : p === 'claude'
+        ? { 'x-api-key': token, 'anthropic-version': '2023-06-01' }
+        : { 'x-goog-api-key': token }
+  const ids = new Set<string>(),
+    cursors = new Set<string>()
+  for (let page = 0; page < 10; page++) {
+    const result = await requestJson(url.href, { headers }, remote)
+    const items = p === 'gemini' ? result.models : result.data
+    if (!Array.isArray(items)) throw Error('The provider returned an unreadable model list.')
+    for (const item of items) {
+      const id = p === 'gemini' ? item.name?.replace(/^models\//, '') : item.id
+      if (typeof id !== 'string' || !/^[\w.:-]{1,100}$/.test(id)) continue
+      if (p === 'gemini' && !item.supportedGenerationMethods?.includes('generateContent')) continue
+      if (p === 'openai' && !/^(gpt-|chatgpt-|o\d|ft:)/.test(id)) continue
+      if (/(?:^|[-:])(audio|image|realtime|tts|transcribe|embedding|live)(?:[-:]|$)/i.test(id))
+        continue
+      ids.add(id)
+    }
+    const cursor =
+      p === 'gemini'
+        ? result.nextPageToken
+        : p === 'claude' && result.has_more
+          ? result.last_id
+          : null
+    if (typeof cursor !== 'string' || !cursor || cursors.has(cursor)) break
+    cursors.add(cursor)
+    url.searchParams.set(p === 'gemini' ? 'pageToken' : 'after_id', cursor)
+  }
+  return [...ids].sort()
+}
 export async function verifyKey(p: Ai | 'todoist', c: Credential, remote?: Remote) {
   const model = encodeURIComponent(c.model || '')
   if (p === 'openai')

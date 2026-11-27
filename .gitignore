@@ -1,6 +1,7 @@
 /dist/
 /node_modules/
 /.playwright-mcp/
+/.playwright-cli/
 /.spec-workflow/
 /.env
 /.env.*

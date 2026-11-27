@@ -7,8 +7,50 @@ import { executeAction, interpret, validateAction } from '../src/features/agent/
 import { keepNote } from '../src/features/agent/import-keep.ts'
 import { saveEditedRecord, freeSlot } from '../src/core/planning.ts'
 import { createBridge } from '../server/bridge.ts'
-import { sendRecord, chat } from '../server/providers.ts'
+import { sendRecord, chat, listChatModels } from '../server/providers.ts'
 import { readItems } from '../server/read-items.ts'
+
+test('model lookup uses the selected provider, follows pagination and excludes non-chat suggestions', async () => {
+  const openai = await listChatModels('openai', 'fixture', async (url, init) => {
+    assert.equal(String(url), 'https://api.openai.com/v1/models')
+    assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer fixture')
+    return Response.json({
+      data: ['gpt-4.1-mini', 'gpt-image-1', 'text-embedding-3-small'].map((id) => ({ id })),
+    })
+  })
+  assert.deepEqual(openai, ['gpt-4.1-mini'])
+  const claude = await listChatModels('claude', 'fixture', async (url, init) => {
+    const endpoint = new URL(String(url))
+    assert.equal(endpoint.hostname, 'api.anthropic.com')
+    assert.equal(new Headers(init?.headers).get('x-api-key'), 'fixture')
+    return Response.json(
+      endpoint.searchParams.has('after_id')
+        ? { data: [{ id: 'claude-b' }], has_more: false }
+        : { data: [{ id: 'claude-a' }], has_more: true, last_id: 'claude-a' },
+    )
+  })
+  assert.deepEqual(claude, ['claude-a', 'claude-b'])
+  const gemini = await listChatModels('gemini', 'fixture', async (url, init) => {
+    const endpoint = new URL(String(url))
+    assert.equal(endpoint.hostname, 'generativelanguage.googleapis.com')
+    assert.equal(new Headers(init?.headers).get('x-goog-api-key'), 'fixture')
+    return Response.json(
+      endpoint.searchParams.has('pageToken')
+        ? { models: [{ name: 'models/embed', supportedGenerationMethods: ['embedContent'] }] }
+        : {
+            models: [
+              { name: 'models/gemini-flash', supportedGenerationMethods: ['generateContent'] },
+            ],
+            nextPageToken: 'more',
+          },
+    )
+  })
+  assert.deepEqual(gemini, ['gemini-flash'])
+  await assert.rejects(
+    listChatModels('gemini', 'bad', async () => new Response('', { status: 403 })),
+    /403/,
+  )
+})
 
 test('date-only and timed meetings share Day Plan with collision checks and editable dates', () => {
   const w = workspace(),
