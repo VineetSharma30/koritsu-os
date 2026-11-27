@@ -1,70 +1,115 @@
-# Koritsu OS
+<p align="center"><img src="public/assets/mark.svg" alt="" width="72" height="72"></p>
+<h1 align="center">Koritsu OS</h1>
+<p align="center">A personal organizer that runs as a desktop in your browser. Plan the day, keep up with people, and pick up where you left off.</p>
 
-A Ryoku-inspired personal organizer that runs in the browser. The dock opens Overview, Day Plan, Tasks, Habits, Goals, Projects, People, Notes, Review, and Terminal. Settings sits beside the topbar clock. Each app has its own address and supports browser tabs and history.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#the-desktop">Desktop guide</a> ·
+  <a href="#plan-your-day">Daily planning</a> ·
+  <a href="#terminal">Terminal</a> ·
+  <a href="#back-up-and-restore">Backup</a> ·
+  <a href="#development">Development</a>
+</p>
 
-## Run locally
+![The Blue Hour desktop with the Blue Balcony wallpaper, clock, Focus tasks and Day plan widgets, and application dock](docs/media/desktop.webp)
 
-With Node.js installed, run `npm run dev` and open [localhost:5173](http://localhost:5173). The app has no package dependencies. For a static build, run `npm run build` and serve the generated `dist` folder from the root of a site.
+## Quick start
 
-## Workspace
+Install **Node.js 22.18 or later** with npm. Open a terminal in the project folder containing `package.json` and run these commands.
 
-On first launch, create a local username and password. The login starts with **Clockwork Orbital**, a browser interpretation of Ryoku’s rotating clock rings. Choose **Settings → Profile & login** to change your display name or select **Studio Clock** or **Wallpaper Horizon**. Horizon uses your selected wallpaper’s still frame. [Ryoku clock reference](https://github.com/Ryoku-dev/ryoku/tree/0bf11741b22f69f22ad2733025671c7d0a5e1a47/ryoku/lockscreen/qylock/themes/clockwork/orbital)
+```sh
+npm ci
+npm run dev
+```
 
-Type `lock`, use **Alt + Shift + K**, or choose **Lock desktop** from the workspace menu to lock this tab. Signing back in resumes its windows and drafts. The account belongs to this browser profile and site address. Login requires localhost or HTTPS. Workspace records and exported backups remain unencrypted. Your password verifier stays in browser storage and is excluded from backups.
+1. Open the local URL printed by Vite, usually [localhost:5173](http://localhost:5173).
+2. Choose a username and a password of at least eight characters, then select **Create & enter desktop**. The new workspace opens with editable sample records.
+3. Press **Alt + Shift + C**, choose **Task**, type something you need to do today, and press **Enter**. Open **Tasks** from the dock to see it. Choose **Note** in the same dialog to capture a thought. **Shift + Enter** adds a line before saving.
 
-New browser profiles start with editable sample entries. Entries and themes are saved to this browser profile for the current site address. Tabs at the same address share changes. Each Terminal window keeps its own command history and unfinished input for the browser tab.
+Your profile and records belong to this browser profile and site address. Use the same address when you return. Signing in requires localhost or HTTPS.
 
-Open an app from the dock or use Ctrl/Cmd + K for the launcher. Each desktop supports nine open windows across its desks, including minimized apps and individual Terminal sessions. In Tiled mode, windows share a grid when space permits. On smaller screens use the numbered desks above the windows or the dock to switch between open apps. Each app keeps its draft and scroll position when you switch desks.
+## The desktop
 
-In Floating mode, drag a title bar to move a window or its lower-right grip to resize it. With a title bar focused, use the arrow keys to move and Shift + arrows to resize. Double-click a title bar to open the app as a page. Use Restore window to return. Minimizing keeps a window available in the dock. Closing it frees a slot. Show Desktop reveals the wallpaper and widgets.
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/media/clockwork.webp"><img src="docs/media/clockwork.webp" alt="Clockwork Orbital lock screen with the clock rings and Aster’s sign-in form"></a><br><sub><b>Lock screen.</b> Use the lock beside the topbar clock. Sign back in to resume the windows and drafts in this tab.</sub></td>
+    <td width="50%" valign="top"><a href="docs/media/tiled-desk.webp"><img src="docs/media/tiled-desk.webp" alt="Tasks and People open side by side on one tiled desk"></a><br><sub><b>Tiled desk.</b> Keep a task list and contact cards side by side while you plan follow-ups.</sub></td>
+  </tr>
+</table>
 
-Open Appearance with the palette button in the top bar. Select one of four anime video loops or a static wallpaper from Ryoku’s collection. Olive Dusk is the original mountain scene shown in Overview. Turn on **Match wallpaper** to use the selected wallpaper’s palette throughout the desktop and apps. The videos are bundled locally and play muted on a loop. Playback pauses when your device requests reduced motion, the desktop is covered by a full-page app, or the browser tab is in the background. [Anime loop sources](assets/anime/CREDITS.txt) · [Ryoku wallpaper sources](assets/ryoku/CREDITS.txt)
+| To… | Use… |
+| --- | --- |
+| Find an app or record | Press **Ctrl + K** (**⌘ + K** on Mac), type a name, and press **Enter** on a result. The launcher also searches saved weekly reviews. |
+| Open apps together | Choose **Applications → Open multiple apps…**, select the apps, then **Open together**. Tiled mode divides the room between them. When they need more space, use the numbered desks or the dock. |
+| Give one app the whole page | Double-click its title bar or press **Alt + Shift + F**. Move the pointer toward the bottom to reveal the dock. Choose **Restore window** to return to the desk. |
+| Move or resize a window | Switch **Tiled** to **Floating** in the topbar. Drag the title bar to move the window or its lower-right grip to resize it. |
+| Save a working arrangement | Choose **Applications → Desk layouts**, name the visible arrangement, and save it. Restoring it brings back the windows, positions, and active app. |
 
-## Search, reviews and backup
+You can keep **nine windows** open across all desks. Each Terminal session and minimized window uses one slot. Close a window to free its slot.
 
-Choose **Applications → Desk layouts** to name the visible apps on your current desk. Restoring a layout brings back its window positions, active app, layout mode, and individual Terminal windows. Other running apps are minimized with their drafts intact. If the layout needs more than nine open windows, the launcher shows how many to close first. Saved desks are included in workspace backups.
+### Appearance and widgets
 
-The Applications launcher searches app names, organizer records and saved weekly reviews. Use Ctrl/Cmd + K, type a name or phrase, then press Enter to open the first match. Use the up and down arrows to choose a different result.
+Select the palette name in the topbar to choose a still wallpaper or one of four anime video loops. Enable **Match wallpaper** to apply its colors to the desktop and apps. Live wallpaper pauses when an app fills the page, the browser tab is hidden, or reduced motion is enabled.
 
-In Weekly Review, each reflection field saves a draft for its week as you type. **Save review** finishes the reflection. Select text in **What matters next week?** and choose **Create task** to turn it into an editable task. With no selection, the whole field is used.
+Choose **Widgets** beside the desktop clock to show **Focus tasks**, **Day plan**, **Daily habits**, or **Follow-ups**. Right-click the desktop and choose **Move & resize widgets**. Drag a widget to move it or drag an edge or corner to resize it, then select **Done**. Phone and desktop layouts are saved separately.
 
-The calendar button on a task proposes an editable 30-minute Day Plan block. Select **Open task** on the block to return to the original task. Day Plan and Terminal both check new or rescheduled blocks for overlaps. You can move the block to the next free time or keep both appointments.
+Open **Settings** from the topbar or with **Alt + Shift + S**. **Profile & login** lets you choose Clockwork Orbital, Studio Clock, or Wallpaper Horizon. **Key map** lists the keyboard controls, including shortcuts for windows and widgets.
 
-In People, set a follow-up cadence on the contact card’s edit form. After recording contact, accept its suggested date, pick another date, or skip this follow-up. Terminal’s `contact` uses the saved cadence and accepts an explicit date with `-due`.
+## Plan your day
 
-Record editors preserve changes saved in other windows. If both windows change the same field, choose which value to keep before saving.
+![Day Plan showing three Big Rocks, a linked task, steady energy, day notes, and time blocks for a trail guide and a follow-up call](docs/media/day-plan.webp)
 
-Choose **Applications → Workspace backup** to download or restore a JSON file. It includes organizer records, saved reviews and drafts, wallpaper and theme settings, widgets, phone and desktop widget layouts, and open windows across desks. Restoring previews the record count before replacing the current workspace. Terminal transcripts stay local to their browser tab.
+1. **Choose an outcome.** In **Day Plan**, select a date, then **Big Rocks → Add outcome**. You have three slots per day. If yesterday has unfinished outcomes, **Carry over unfinished** copies as many as fit and keeps the earlier day intact.
+2. **Give it a next action.** Select **Create task** beside an outcome, set the due date and priority, and write the next action. After saving, **Open task** takes you back to it. Notes offer the same conversion.
+3. **Make room for it.** In **Tasks**, use the calendar button beside the task to propose a 30-minute block. Adjust the time, then save. If it overlaps another block, choose the next free time or keep both.
+4. **Record your capacity.** In **Day details → Edit**, choose an energy level and add a short note. “Keep the morning free for the trail guide” gives the schedule context when you return to it.
 
-## Desktop widgets
-
-In **Focus tasks**, select a title to edit the task or its checkbox to complete it. The completion message offers **Undo** for ten seconds.
-
-Right-click the desktop or an app window to open the workspace menu. Choose **Move & resize widgets**, **Choose widgets**, **Change wallpaper & theme**, **Switch window layout**, or **Settings**. Shift + F10 opens the same menu from the keyboard.
-
-Settings is available from the topbar, the launcher, or Alt + Shift + S. Its **Workspace** section opens appearance, widgets, and backup controls. **Key map** lists desktop, window, widget, and Terminal shortcuts. **Command reference** searches commands, flags, descriptions, and examples.
-
-Open **Widgets** beside the clock to choose Focus tasks, Day plan, Daily habits, or Follow-ups. Use **Move & resize widgets** to move any widget, including the clock. Drag any edge or corner to resize. With a widget focused, arrow keys move it, Shift + arrows resize it, and Alt uses one-pixel steps. Select **Done** to interact with the widgets again. Phone and desktop arrangements are saved separately. **Reset layout** restores the starting positions and sizes for the current screen type.
+| App | What to do there |
+| --- | --- |
+| **Overview** | See today’s outcomes, focus tasks, habits, and upcoming follow-ups together. |
+| **Habits** | Give a habit an **Anchor** (“after lunch”), a **Full** version (“walk for 20 minutes”), and a **Min** version (“walk one lap”). Choose a date to log either version. Both count toward the streak. |
+| **Goals** | Set a target and unit, then update progress as you go. |
+| **Projects** | Track status and a due date. Use the optional **Next step** for the action that moves the project forward. |
+| **People** | Set a follow-up cadence on a contact card. After **Mark contacted**, accept the suggested next date, choose another, or skip it. |
+| **Notes** | Keep an idea or meeting note, then use **Create task** when it calls for action. The original note stays linked. |
+| **Review** | Compare the week’s **Full** and **Min** habit totals and write a reflection. Fields save drafts as you type. Select text in **What matters next week?** and choose **Create task** to act on it. |
 
 ## Terminal
 
-`whoami` shows your username, display name, desktop home, host, and login style. Type `sudo settings` to list available settings. Use `sudo settings -login studio`, `sudo settings -theme olive`, or `sudo settings -name "Aster Ray"` to change a preference. The masked password prompt appears separately from the command history. Inline suggestions also cover `-wallpaper`, `-motion`, and `-match`.
+Open **Terminal** from the dock. Enter these commands at the Koritsu prompt. Dates accept `today`, `tomorrow`, or a calendar date such as `2027-01-15`.
 
-When a name matches several records, Terminal lists their details. Use the arrow keys and Enter, or tap a record to continue. Escape returns to the command.
-
-After a command’s title or search text, type a space to see its available flags. For example, `todo "Pay rent" ` offers `-due`, `-priority`, `-tag`, and `-details`. Type a dash to narrow the list. Click a choice, or cycle with Alt + Up/Down and accept with Tab or Right Arrow. Flags with known values, such as priority and project status, offer those choices next.
-
-Select **+** beside the Terminal name to open another shell. Use the numbered Terminal dock icon to switch between sessions. Each session keeps its own output, draft, and command history. `clear` clears the output while retaining the desk summary and command recall.
-
-```sh
-todo "Pay rent" -due tomorrow -priority high -tag Finance
-block "Study" -due today -start 14:00 -end 15:00
-check "Morning walk"
-cd people
+```text
+todo "Send the map to Maya" -due tomorrow -priority high
+agenda -date tomorrow
+check "Morning walk" -level min
 desk -summary
-help
 ```
 
-Use `help` for the command list or `help <command>` for an example. Try `agenda -date tomorrow`, `find "reading" -in notes`, `show tasks "Finish the project brief"`, `reschedule "Pay rent" -due tomorrow`, `reopen "Pay rent"`, or `history`.
+![Terminal with today's agenda and inline flag choices for a new task](docs/media/terminal.webp)
 
-Use `overdue` to find late tasks, `followups -days 14` to see contacts due, and `contact "Maya Chen" -due tomorrow` to record a conversation and schedule the next one. Use `progress` for goals, `status` for projects, and `append` for notes. As you type, the prompt previews command names, flags, app names, and matching arguments from this session’s history. Press Tab or Right Arrow at the end of the input, or tap the suggested text, to accept it. Enter runs the text in the input. Ctrl + L clears the visible output and preserves the input. Search a session’s command history with `history -find "text"`.
+Type a space after a task title to see its flags. **Alt + ↑ / ↓** cycles through choices. **Tab** or **→** accepts a suggestion at the end of the input. Run `help todo` for a command example, or open **Settings → Command reference** to browse commands and flags.
+
+Select **+** beside the Terminal window name to start another session. Each session keeps its own input, output, and history. `clear` leaves the desk summary and command recall available. `whoami` shows the current profile. To change the login screen from Terminal, run `sudo settings -login studio` and enter your password in the separate prompt.
+
+## Back up and restore
+
+Open **Applications → Workspace backup** and choose **Export workspace** to download a JSON file. It includes organizer records, reviews and their drafts, appearance settings, widgets, and window layouts.
+
+To move to another browser, create a local profile there first. Open **Workspace backup → Import workspace**, choose the file, and check the record and review counts. Select **Restore workspace** to replace that browser’s current workspace. Records and backups are unencrypted. Login credentials and Terminal transcripts are excluded from the export.
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server. |
+| `npm test` | Run the workspace, planning, and profile tests. |
+| `npm run typecheck` | Check TypeScript across the project, with stricter checks on core modules. |
+| `npm run build` | Type-check and build the static site, including direct entry pages for all 11 apps. |
+| `npm run preview` | Serve the generated build locally. |
+| `npm run format` | Format TypeScript sources and tests. |
+
+To deploy, serve the contents of `dist/` at the root of an HTTPS site. The browser entry is [src/main.ts](src/main.ts). Workspace storage and planning live in [core](src/core/), windows and widgets in [desktop](src/desktop/), screens in [apps](src/apps/), and account, appearance, review, settings, and Terminal in [features](src/features/).
+
+### Credits
+
+Ryoku inspired the desktop styling and clock screen. Wallpaper source credits and license notices are bundled with the artwork. [Artwork collections](public/assets/) · [Anime loop credits](public/assets/anime/CREDITS.txt)

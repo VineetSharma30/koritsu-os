@@ -1,0 +1,26 @@
+:root {
+  color-scheme:dark;
+  --bg:#151811; --panel:#1b1e17; --deep:#131610; --lift:#23271d; --hover:#282e21;
+  --line:#343a2d; --softline:#2a3025; --text:#ecece0; --muted:#a5ac99; --dim:#89927d;
+  --accent:#c0cf97; --accent-dim:#48543b; --accent-ink:#232c1c; --scene-filter:none;
+  --serif:"Baskervville","Georgia","Times New Roman",serif;
+  --sans:"DM Sans","Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono","Cascadia Mono","Consolas",monospace;
+}
+:root[data-theme=blue]{--bg:#14191e;--panel:#191f26;--deep:#12171d;--lift:#242d36;--hover:#293644;--line:#36424c;--softline:#2b343e;--text:#e4eaf0;--muted:#a1afbc;--dim:#8797a5;--accent:#aac6e1;--accent-dim:#43586d;--accent-ink:#182939;--scene-filter:hue-rotate(124deg) saturate(.7)}
+:root[data-theme=ember]{--bg:#1b1714;--panel:#211c18;--deep:#191410;--lift:#2b241e;--hover:#382b22;--line:#45382d;--softline:#342b24;--text:#f0e7db;--muted:#c1aa96;--dim:#a48d7d;--accent:#e1b48d;--accent-dim:#694a34;--accent-ink:#322315;--scene-filter:sepia(.38) hue-rotate(314deg) saturate(1.2)}
+:root[data-theme=rose]{--bg:#1b161b;--panel:#231d22;--deep:#1b151a;--lift:#30242c;--hover:#3a2a34;--line:#45323e;--softline:#372a31;--text:#f3e6ed;--muted:#baa5b1;--dim:#9f8897;--accent:#dfb5c7;--accent-dim:#664757;--accent-ink:#35212d;--scene-filter:hue-rotate(263deg) saturate(.72)}
+:root[data-theme=teal]{--bg:#131a18;--panel:#18211d;--deep:#101814;--lift:#22302b;--hover:#2a3932;--line:#33433b;--softline:#27352e;--text:#e1ede6;--muted:#9fb4a8;--dim:#849c8f;--accent:#a3d0b9;--accent-dim:#385c4a;--accent-ink:#183024;--scene-filter:hue-rotate(72deg) saturate(.84)}
+*{box-sizing:border-box}
+html{min-height:100%;scrollbar-color:var(--line) var(--bg);scroll-padding-bottom:100px}
+body{margin:0;min-width:300px;min-height:100vh;color:var(--text);background:var(--bg);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body:before{position:fixed;z-index:-1;inset:0;content:"";background:radial-gradient(ellipse at 72% 45%,color-mix(in srgb,var(--accent) 4%,transparent),transparent 62%);pointer-events:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+button{padding:0;border:0;background:none;cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:where(a,button,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.icon{display:inline-block;flex:none;vertical-align:middle}
+::selection{background:var(--accent);color:var(--accent-ink)}

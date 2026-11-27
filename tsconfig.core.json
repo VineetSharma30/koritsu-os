@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true
+  },
+  "include": [
+    "src/core/catalog.ts",
+    "src/core/dates.ts",
+    "src/core/records.ts",
+    "src/core/types.ts",
+    "src/core/workspace.ts",
+    "src/ui/html.ts",
+    "vite.config.ts",
+    "src/core/planning.ts",
+    "src/features/account/session.ts",
+    "src/features/review/drafts.ts"
+  ]
+}

@@ -4,9 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
-    "test": "node --test",
-    "build": "node build.mjs"
+    "dev": "vite",
+    "start": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.core.json && tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "build": "npm run typecheck && vite build",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" vite.config.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "prettier": "^3.7.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }
