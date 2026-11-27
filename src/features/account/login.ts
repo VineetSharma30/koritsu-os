@@ -4,7 +4,7 @@ import { load, DB_KEY } from '../../core/workspace.ts'
 import { esc } from '../../ui/html.ts'
 import { getWallpaper, wallpaperKey } from '../appearance/picker.ts'
 import { icon, mark } from '../../ui/icons.ts'
-import { authenticate, createAccount, signedIn, username } from './session.ts'
+import { authenticate, createAccount, googleUser, signedIn, username } from './session.ts'
 import { profile, loginStyles } from './profile.ts'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -106,7 +106,7 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
       <label>Password<input type="password" name="password" required></label><p class="login-error" role="alert"></p>
       <label class="setup-choice">Starting workspace<select name="starter"><option value="empty">Start my workspace · empty</option><option value="demo">Explore demo · sample records</option></select></label>
       <button class="login-submit" type="submit"><span></span>${icon('arrow', 17)}</button>
-      ${hosted ? '<button class="login-switch" type="button"></button>' : ''}</form>`
+      ${hosted ? '<button class="login-switch" type="button"></button><button class="login-google login-submit" type="button" hidden>Continue with Google</button>' : ''}</form>`
     document.body.append(dlg)
     document.body.classList.add('login-active')
     const form = dlg.querySelector('form'),
@@ -198,6 +198,21 @@ export function showLogin(prepareDesktop?: () => Promise<unknown>): Promise<void
     }
     dlg.addEventListener('cancel', (e) => e.preventDefault())
     const toggle = form.querySelector<HTMLButtonElement>('.login-switch')
+    const google = form.querySelector<HTMLButtonElement>('.login-google')
+    if (google) {
+      void import('./hosted.ts').then(async ({ googleAvailable, startGoogleLogin }) => {
+        if (!(await googleAvailable())) return
+        google.hidden = false
+        google.onclick = async () => {
+          if (signing) return
+          google.disabled = true
+          try { await startGoogleLogin() } catch (err) {
+            error.textContent = err.message
+            google.disabled = false
+          }
+        }
+      }).catch(() => {})
+    }
     if (toggle) toggle.onclick = () => {
       if (signing) return
       creating = !creating
@@ -314,7 +329,11 @@ export function confirmSetting(key: string, value: string): Promise<boolean> {
   const form = dlg.querySelector('form'),
     password = form.querySelector<HTMLInputElement>('[name=password]'),
     submit = form.querySelector<HTMLButtonElement>('[type=submit]')
-  password.focus()
+  if (googleUser()) {
+    password.required = false
+    password.parentElement.hidden = true
+    submit.focus()
+  } else password.focus()
   return new Promise((resolve) => {
     dlg.addEventListener(
       'close',

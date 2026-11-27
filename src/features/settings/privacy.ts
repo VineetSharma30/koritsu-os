@@ -4,7 +4,7 @@ import { DB_KEY, initial, load } from '../../core/workspace.ts'
 import { uid } from '../../core/records.ts'
 import { draftPrefix } from '../review/drafts.ts'
 import { forgetConnections, historyKey } from '../agent/client.ts'
-import { authenticate } from '../account/session.ts'
+import { authenticate, googleUser } from '../account/session.ts'
 import { hosted } from '../../core/account-scope.ts'
 
 export function privacyView() {
@@ -18,7 +18,7 @@ export function privacyView() {
     '<section class="settings-group privacy-group"><h2>Privacy policy</h2>' +
     policyHtml +
     '<a href="/privacy/" target="_blank" rel="noopener">Open privacy policy</a></section>' +
-    '<details class="settings-group privacy-group"><summary>Erase organizer data</summary><p>This erases tasks, habits, goals, projects, people, notes, day plans and reviews in this browser. Your local login and desktop preferences are kept. Export a backup first if you need a copy.</p><form id="erase-organizer"><label class="form-field">Confirm your local password<input type="password" name="password" required autocomplete="current-password"></label><button class="button outline" type="submit">Erase organizer records and review drafts</button></form></details><p data-privacy-status role="status"></p>'
+    '<details class="settings-group privacy-group"><summary>Erase organizer data</summary><p>This erases tasks, habits, goals, projects, people, notes, day plans and reviews in this browser. Your login and desktop preferences are kept. Export a backup first if you need a copy.</p><form id="erase-organizer">' + (googleUser() ? '<p>Confirm using your recent Google sign-in.</p>' : '<label class="form-field">Confirm your password<input type="password" name="password" required autocomplete="current-password"></label>') + '<button class="button outline" type="submit">Erase organizer records and review drafts</button></form></details><p data-privacy-status role="status"></p>'
   )
 }
 export function bindPrivacy(root: HTMLElement, notify: (text: string) => void) {
@@ -61,7 +61,7 @@ export function bindPrivacy(root: HTMLElement, notify: (text: string) => void) {
     const button = form.querySelector('button')
     button.disabled = true
     try {
-      await authenticate(form.querySelector('input').value)
+      await authenticate(form.querySelector('input')?.value || '')
       const erase = () => {
         const w = load(),
           empty = initial('empty')

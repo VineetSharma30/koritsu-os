@@ -13,7 +13,8 @@ interface LocalAccount {
   verifier: string
 }
 const account = (): LocalAccount | null => JSON.parse(localStorage.getItem(accountKey) || 'null')
-export const username = () => hosted ? window.top?.koritsuAccount?.user?.email?.split('@')[0] || '' : account()?.username || ''
+export const username = () => hosted ? window.top?.koritsuAccount?.user?.email?.split('@')[0]?.replace(/[^a-zA-Z0-9._-]/g, '') || '' : account()?.username || ''
+export const googleUser = () => hosted && window.top?.koritsuAccount?.user?.app_metadata.provider === 'google'
 async function secret(password: string, salt: string) {
   if (!globalThis.crypto?.subtle)
     throw Error('Open Koritsu on localhost or HTTPS to use desktop login.')

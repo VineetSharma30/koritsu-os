@@ -6,16 +6,26 @@ interface HostedAccount {
   user: User | null
 }
 declare global {
-  interface Window { koritsuAccount?: HostedAccount }
+  interface Window {
+    koritsuAccount?: HostedAccount
+  }
 }
 export const handleDomain = '@accounts.koritsu.invalid'
 export function hostedAccount(): HostedAccount {
   const top = window.top!
   if (!top.koritsuAccount) {
     top.koritsuAccount = {
-      client: createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
-        auth: { storage: top.sessionStorage, flowType: 'pkce', storageKey: 'koritsu.hosted.auth' },
-      }),
+      client: createClient(
+        import.meta.env.VITE_SUPABASE_URL,
+        import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        {
+          auth: {
+            storage: top.sessionStorage,
+            flowType: 'pkce',
+            storageKey: 'koritsu.hosted.auth',
+          },
+        },
+      ),
       user: null,
     }
   }
@@ -24,7 +34,10 @@ export function hostedAccount(): HostedAccount {
 export async function initializeAccount() {
   const state = hostedAccount()
   if (window === window.top) {
-    const { data: { session }, error } = await state.client.auth.getSession()
+    const {
+      data: { session },
+      error,
+    } = await state.client.auth.getSession()
     if (error) throw error
     if (session) {
       const { data, error } = await state.client.auth.getUser()
@@ -41,11 +54,26 @@ export async function initializeAccount() {
   if (state.user) setStorageOwner(state.user.id)
   return !!state.user
 }
-export function hostedName() {
-  const user = hostedAccount().user
-  return user?.email?.split('@')[0] || ''
+export async function googleAvailable() {
+  const response = await fetch(import.meta.env.VITE_SUPABASE_URL + '/auth/v1/settings', {
+    headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+    signal: AbortSignal.timeout(6000),
+  })
+  return response.ok && (await response.json()).external?.google === true
 }
-export async function loginWithHandle(name: string, password: string, create: boolean, starter = 'empty') {
+export async function startGoogleLogin() {
+  const { error } = await hostedAccount().client.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } },
+  })
+  if (error) throw error
+}
+export async function loginWithHandle(
+  name: string,
+  password: string,
+  create: boolean,
+  starter = 'empty',
+) {
   const handle = name.trim().toLowerCase()
   if (!/^[a-z][a-z0-9_-]{0,30}$/.test(handle))
     throw Error('Start with a letter and use up to 31 letters, numbers, dashes or underscores.')
@@ -60,6 +88,13 @@ export async function loginWithHandle(name: string, password: string, create: bo
 export async function cloudPassword(password: string) {
   const { client, user } = hostedAccount()
   if (!user?.email) throw Error('Sign in to your account first.')
+  if (user.app_metadata.provider === 'google') {
+    const { data, error } = await client.auth.getUser()
+    const signedAt = Date.parse(data.user?.last_sign_in_at || '')
+    if (error || data.user?.id !== user.id || !(Date.now() - signedAt <= 5 * 60_000))
+      throw Error('Lock the desktop and sign in with Google again to confirm this change.')
+    return
+  }
   const { data, error } = await client.auth.signInWithPassword({ email: user.email, password })
   if (error || data.user?.id !== user.id) throw Error('Incorrect password. Try again.')
 }
