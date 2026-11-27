@@ -1,0 +1,82 @@
+.login-screen[open]{
+  --ink:#f1f0e7;--quiet:#b1b1a8;--edge:clamp(24px,5vw,84px);
+  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+  overflow:auto;border:0;background:#090a09;color:var(--ink);font-family:var(--sans);isolation:isolate
+}
+.login-screen::backdrop{background:#080908}
+.desktop-session .login-screen[data-phase=entering]::backdrop{background:linear-gradient(#08090855,#08090855),var(--login-wall) center/cover no-repeat,#080908}
+.login-screen[data-phase=unlocking]::backdrop{background:transparent}
+.login-screen[data-style=orbital][data-phase=unlocking] .login-panel{opacity:0}
+.login-screen[data-style=orbital]:is([data-phase=windup],[data-phase=unlocking]) .login-calendar{opacity:0}
+@media(prefers-reduced-motion:no-preference){.login-screen[data-style=orbital] .login-calendar{transition:opacity .32s ease-out}}
+.login-screen:focus{outline:0}
+.login-brand{position:absolute;top:clamp(18px,5vh,54px);left:var(--edge);display:flex;align-items:center;gap:9px;font-size:15px;font-weight:650;letter-spacing:-.04em}
+.login-brand .brand-mark{width:23px;height:23px;color:inherit}
+.login-clock{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.login-clock canvas{display:block;width:100%;height:100%}
+.login-calendar{position:absolute;left:min(48%,calc(50% - 10px));top:50%;transform:translateY(-50%);display:grid;gap:6px}
+.login-calendar small,.login-calendar strong{font-family:var(--mono);text-transform:uppercase}
+.login-calendar small{color:var(--quiet);font-size:clamp(10px,1vw,14px);letter-spacing:.22em}
+.login-calendar strong{font-size:clamp(17px,2vw,34px);letter-spacing:.2em}
+.login-calendar time{font-variant-numeric:tabular-nums;line-height:.95}
+.login-screen[data-style=orbital] time{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.login-panel{position:absolute;right:var(--edge);bottom:clamp(24px,7vh,90px);width:min(265px,calc(100% - 48px));display:grid;gap:12px}
+.login-panel h1{margin:0;font:500 clamp(24px,2.3vw,39px)/1.1 var(--sans);letter-spacing:-.045em;overflow-wrap:anywhere}
+.login-handle{margin:-6px 0 2px;font:11px/1.5 var(--mono);color:var(--quiet)}
+.login-panel label{display:grid;gap:5px;color:var(--quiet);font:11px/1.4 var(--mono)}
+.login-panel [hidden]{display:none}
+.login-panel input{width:100%;min-width:0;border:0;border-bottom:1px solid #777970;background:transparent;border-radius:0;color:var(--ink);font:15px/1.4 var(--sans);padding:5px 0 8px}
+.login-panel input:focus-visible{outline:0;border-color:#eeeeda;box-shadow:0 1px #eeeeda}
+.login-panel input::placeholder{color:#a2a399}
+.login-submit{min-height:40px;justify-self:start;display:inline-flex;align-items:center;gap:22px;color:var(--ink);border:1px solid #717269;border-radius:25px;padding:8px 17px;font-size:13px}
+.login-submit:hover,.login-submit:focus-visible{background:var(--ink);color:#101010}
+.login-error{margin:0;color:#ffc0ae;font-size:13px}
+.login-error:empty,.profile-feedback:empty{display:none}
+.login-screen:not([data-style=orbital]) canvas{display:none}
+.login-screen[data-style=studio]{background:#e7e4d9;--ink:#23261d;--quiet:#474e3d}
+[data-style=studio] .login-calendar{left:50%;top:35%;width:max-content;text-align:center;transform:translate(-50%,-50%)}
+[data-style=studio] time{font:normal clamp(96px,16vw,255px)/.95 var(--serif);letter-spacing:-.085em;margin-right:.085em}
+[data-style=studio] .login-calendar strong{font-size:14px;letter-spacing:.22em}
+[data-style=studio] .login-panel{right:50%;transform:translateX(50%);bottom:6vh}
+[data-style=studio] .login-panel input::placeholder{color:#636859}
+[data-style=studio] .login-panel input:focus-visible{border-color:#48503a;box-shadow:0 1px #48503a}
+[data-style=studio] .login-error{color:#8b2c1d}
+[data-style=studio] .login-submit:hover,[data-style=studio] .login-submit:focus-visible{color:#f1f0e7}
+.login-screen[data-style=horizon]{background:linear-gradient(0deg,#0c110eec,transparent 95%),linear-gradient(90deg,#10170e55,#0b100e66),var(--login-wall) center/cover no-repeat,#172117}
+[data-style=horizon] .login-calendar{left:var(--edge);top:auto;bottom:8vh;transform:none;text-shadow:0 2px 12px #0006}
+[data-style=horizon] time{font-size:clamp(75px,12vw,200px);letter-spacing:-.085em;font-weight:300}
+[data-style=horizon] .login-calendar strong{font-size:clamp(16px,2vw,28px)}
+[data-style=horizon] .login-panel{padding:20px;background:#121611df;border:1px solid #ffffff30;border-radius:8px}
+.account-settings,.sudo-dialog form{display:grid;gap:16px}
+.account-settings{max-width:620px}
+.account-heading,.account-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.account-heading h2,.sudo-dialog h2,.sudo-dialog p{margin:0}
+.account-heading small,.profile-feedback{font:12px var(--mono);color:var(--muted)}
+.greeter-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px;padding:0;border:none;min-width:0}
+.greeter-options legend{margin-bottom:8px;font-size:13px;color:var(--muted)}
+.greeter-options label{position:relative;padding:6px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:var(--deep)}
+.greeter-options label:has(:checked),.greeter-options label:focus-within{border-color:var(--accent)}
+.greeter-options input{position:absolute;right:8px;top:8px;accent-color:var(--accent)}
+.greeter-options strong{display:block;padding:7px 1px 1px;font-size:12px}
+.skin-sample{height:56px;border-radius:2px;display:grid;place-items:center;line-height:1}
+.sample-orbital{background:repeating-radial-gradient(circle at left,#151713 0 14px,#53584d 15px,#151713 16px 24px);color:#f2f2e9;font:24px var(--mono)}
+.sample-studio{background:#e7e4d9;color:#292d25;font:26px var(--serif)}
+.sample-horizon{background:linear-gradient(0deg,#10150f9c,transparent),url(/assets/olive-range.webp) center/cover;color:white;font:20px var(--sans)}
+.sudo-dialog form{padding:20px}
+@media(max-width:720px),(max-height:630px){
+  .login-screen[open]{display:flex;flex-direction:column;min-height:0}
+  .login-screen .login-brand{position:relative;inset:auto;margin:18px 24px 0}
+  .login-clock{position:relative;min-height:150px;flex:1 0 27vh}
+  .login-screen .login-calendar{left:auto;right:7%;top:50%;bottom:auto;transform:translateY(-50%);gap:4px}
+  .login-screen .login-panel{position:relative;right:auto;bottom:auto;transform:none;margin:4px 7% 26px auto}
+  [data-style=studio] .login-calendar{left:50%;right:auto;transform:translate(-50%,-50%)}
+  [data-style=studio] .login-panel{margin-inline:auto}
+  [data-style=horizon] .login-calendar{left:7%;right:auto}
+}
+@media(max-width:520px){
+  .login-clock canvas{mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 77%,transparent 94%)}
+  [data-style=orbital] .login-calendar{left:24px;right:auto;top:auto;bottom:0;transform:none}
+  .login-screen .login-panel{margin:20px 24px 26px;width:auto}
+  [data-style=studio] .login-calendar{left:50%;right:auto;transform:translate(-50%,-50%)}
+  [data-style=horizon] .login-calendar{left:24px;right:auto}
+}

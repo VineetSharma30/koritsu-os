@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {execute,suggestFlags} from '../terminal.js'
+import {authenticate,createAccount,endSession,signedIn} from '../profile.js'
+
+test('sudo validates settings and prepares a change for the password dialog',()=>{
+  assert.deepEqual(execute('sudo settings -name "Aster Ray"',{}),{setting:{key:'name',value:'Aster Ray'}})
+  assert.throws(()=>execute('sudo settings -login missing',{}),/orbital/)
+  assert.throws(()=>execute('sudo settings -invalid x',{}),/Use sudo settings/)
+  assert.equal(suggestFlags('sudo settings -lo').choices[0].line,'sudo settings -login ')
+  assert.equal(suggestFlags('sudo settings -login h').choices[0].line,'sudo settings -login horizon ')
+})
+
+test('a locked profile needs its password and whoami uses its public profile',async t=>{
+  function storage(){
+    const values=new Map()
+    return {getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}
+  }
+  for(const name of ['localStorage','sessionStorage']){
+    const old=Object.getOwnPropertyDescriptor(globalThis,name)
+    Object.defineProperty(globalThis,name,{configurable:true,value:storage()})
+    t.after(()=>{if(old)Object.defineProperty(globalThis,name,old);else delete globalThis[name]})
+  }
+  await createAccount('Aster','sample-passphrase')
+  assert.equal(await signedIn(),true)
+  const result=execute('whoami',{data:{profile:{displayName:'Aster Ray',loginStyle:'horizon'}}})
+  assert.match(result,/Aster Ray/);assert.match(result,/Wallpaper Horizon/);assert.match(result,/\/home\/aster/)
+  endSession()
+  assert.equal(await signedIn(),false)
+  await assert.rejects(authenticate('incorrect',true),/Incorrect password/)
+  assert.equal(await signedIn(),false)
+  await authenticate('sample-passphrase',true)
+  assert.equal(await signedIn(),true)
+})

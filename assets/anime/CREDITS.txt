@@ -1,0 +1,10 @@
+Caelestia-AW wallpaper collection
+https://github.com/adiambassador/wallpapers/tree/784855b0daa244d7e5c63cc622e3d560a72f478c
+
+The following MP4 files and JPEG posters come from this collection. Each
+poster is the matching JPEG under .previews/ in the same revision.
+
+gojo-neon-nights.mp4      jjk/gojo-neon-nights.1920x1080.mp4
+frieren-the-slayer.mp4    not_yet_categorized/frieren-the-slayer.1920x1080.mp4
+asuna-sword-grace.mp4     not_yet_categorized/asuna-sword-grace.1920x1080.mp4
+hatsune-miku-night.mp4    not_yet_categorized/hatsune-miku-night.1920x1080.mp4

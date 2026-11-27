@@ -1,0 +1,23 @@
+Wallpaper collection
+Ryoku-dev/ryoku, revision 0bf11741b22f69f22ad2733025671c7d0a5e1a47
+https://github.com/Ryoku-dev/ryoku/tree/0bf11741b22f69f22ad2733025671c7d0a5e1a47/ryoku/assets
+
+Local file          Original path in the repository
+default.webp        ryoku/assets/rices/default/wall.webp
+noc.webp            ryoku/assets/rices/noc/wall.webp
+new-ryoku.webp      ryoku/assets/wallpapers/new-ryoku-walls-v0-jk6dv9e00s2h1.webp
+wall-8130.webp      ryoku/assets/wallpapers/8130a652e2f58b7d1cb911b53b404392.webp
+lain-walk.webp      ryoku/assets/wallpapers/lain-walk.jpg (WebP conversion)
+
+Additional stills from ryoku/assets/wallpapers, converted to WebP for the desktop
+gallery/moonlit-ruins.webp       1004017-colorized.png
+gallery/mountain-lane.webp       138032536_p0.jpg
+gallery/blue-balcony.webp        139396752_p0.jpg
+gallery/midnight-bus-stop.webp   wallhaven-9orlxx.jpg
+gallery/manga-rooftop.webp       wallhaven-oglzx7.jpg
+gallery/indigo-wave.webp         wallhaven-yqv2wx.jpg
+
+The repository's GPLv3 license is included in LICENSE.txt. The collection contains third-party artwork. The source filenames do not identify individual artists. The display titles in Koritsu OS describe the images.
+
+The window animation timing draws on Ryoku's published browser chrome settings:
+https://github.com/Ryoku-dev/ryoku/blob/0bf11741b22f69f22ad2733025671c7d0a5e1a47/ryoku/cli/internal/doctor/ryoku_animations.css
